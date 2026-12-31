@@ -102,6 +102,7 @@ export default function Home() {
 
   function stopSample() {
     if (audioRef.current) { try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch {} audioRef.current = null; }
+    try { window.speechSynthesis?.cancel(); } catch {}
     setSampleState({});
   }
 
@@ -111,11 +112,17 @@ export default function Home() {
     stopSample();
     setSampleState({ [voiceId]: "loading" });
     try {
-      const { audio } = await playVoiceSample(langCfg.sample, voiceId);
-      audioRef.current = audio;
+      const res = await playVoiceSample(langCfg.sample, voiceId, lang);
+      if (res.via === "system") {
+        setSampleState({ [voiceId]: "playing" });
+        setSampleError("Network voice is unavailable right now, so this preview uses your device's built-in voice. (Video rendering needs the network voice — please try again shortly.)");
+        res.done.then(() => setSampleState({}));
+        return;
+      }
+      audioRef.current = res.audio;
       setSampleState({ [voiceId]: "playing" });
-      audio.onended = () => setSampleState({});
-      audio.onerror = () => setSampleState({});
+      res.audio.onended = () => setSampleState({});
+      res.audio.onerror = () => setSampleState({});
     } catch (e) {
       setSampleState({});
       setSampleError(`Sample failed for ${voiceId}: ${String(e?.message || e).slice(0, 180)}`);

@@ -5,7 +5,7 @@
 //           falling back to the bundled npm build; core from jsDelivr → unpkg.
 //  Last resort: realtime Canvas+MediaRecorder renderer (always produces a file).
 import { sceneImageBlob, captionPng, drawCaption, drawScene } from "./scenes";
-import { synthesizeSpeech } from "./voices";
+import { synthesizeSpeech, describeErr } from "./voices";
 
 const CORE_BASES = [
   "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm",
@@ -174,17 +174,38 @@ async function renderViaRecorder({ scenes, voiceBlobs, durations, size, palette,
   return { blob: new Blob(parts, { type: mime.split(";")[0] }), ext: mime.includes("mp4") ? "mp4" : "webm", engine: "browser-recorder-fallback" };
 }
 
+async function mapPool(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const idx = next++;
+      results[idx] = await fn(items[idx], idx);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 export async function renderVideo({ scenes, voice, size, palette, accent, onStage }) {
-  // 1) Voices first (once), with detailed per-scene errors
-  const voiceBlobs = []; const durations = []; const engines = new Set();
+  // 1) Voices first (once), fetched 3-at-a-time, with per-scene errors
+  const engines = new Set();
+  let completed = 0;
+  const sungAll = await mapPool(scenes, 3, async (sc, i) => {
+    onStage?.("voice", `Voiceover scene ${i + 1}/${scenes.length}…`, 0.03 + (completed / scenes.length) * 0.17);
+    try {
+      const sung = await synthesizeSpeech(sc.text, voice);
+      engines.add(sung.engine);
+      completed++;
+      return sung;
+    } catch (e) {
+      throw new Error(`Voice failed at scene ${i + 1}: ${describeErr(e)}`);
+    }
+  });
+  const voiceBlobs = []; const durations = [];
   for (let i = 0; i < scenes.length; i++) {
-    onStage?.("voice", `Voiceover scene ${i + 1}/${scenes.length}…`, 0.03 + (i / scenes.length) * 0.17);
-    let sung;
-    try { sung = await synthesizeSpeech(scenes[i].text, voice); }
-    catch (e) { throw new Error(`Voice failed at scene ${i + 1}: ${e?.message || e}`); }
-    engines.add(sung.engine);
-    voiceBlobs.push(sung.blob);
-    let d = await audioDuration(sung.blob);
+    voiceBlobs.push(sungAll[i].blob);
+    let d = await audioDuration(sungAll[i].blob);
     if (!d || !isFinite(d)) d = Math.max(2, (scenes[i].text || "").split(/\s+/).length / 2.6);
     durations.push(d);
   }

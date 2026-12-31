@@ -1,37 +1,17 @@
-// Voice synthesis chain (browser-first):
-//  1. Browser-direct Edge TTS (edge-tts-client → wss://speech.platform.bing.com)
-//     — runs from the visitor's own connection, bypassing datacenter-IP blocks
-//       that can hit serverless functions. Best quality, same neural voices.
-//  2. Server proxy /api/tts (Edge TTS on Vercel → Google TTS fallback)
-// Returns { blob, engine } so the UI can tell the user which path worked.
+// Voice synthesis chain:
+//  1. Browser-direct Edge TTS (lib/edgeTts.js) — runs from the visitor's own
+//     connection with a correct Sec-MS-GEC token; best quality, bypasses
+//     datacenter-IP blocks on the serverless endpoint.
+//  2. Server proxy /api/tts (Edge TTS → Google TTS fallback).
+// Samples additionally fall back to the device's built-in system voice so the
+// Listen button always plays *something* even if the network voice is down
+// (renders still require real audio bytes from steps 1–2).
+
+import { edgeTtsSynthesize, describeErr } from "./edgeTts";
+
+export { describeErr };
 
 const sampleCache = new Map(); // key → objectURL
-
-async function browserEdgeTts(text, voice) {
-  const { EdgeTTSClient, ProsodyOptions, OUTPUT_FORMAT } = await import("edge-tts-client");
-  const client = new EdgeTTSClient();
-  try {
-    await client.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const chunks = [];
-    const stream = client.toStream(text, new ProsodyOptions());
-    await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("Browser voice timed out after 45s")), 45000);
-      stream.on("data", (chunk) => {
-        if (chunk && chunk.byteLength !== undefined) chunks.push(new Uint8Array(chunk));
-        else if (chunk) chunks.push(chunk);
-      });
-      stream.on("error", (e) => { clearTimeout(timer); reject(e instanceof Error ? e : new Error(String(e || "Browser voice error"))); });
-      stream.on("end", () => { clearTimeout(timer); resolve(); });
-      // some builds emit 'close' instead of 'end'
-      if (stream.on) stream.on("close", () => { clearTimeout(timer); resolve(); });
-    });
-    const total = chunks.reduce((n, c) => n + (c.byteLength || c.length || 0), 0);
-    if (total < 800) throw new Error("Browser voice returned empty audio");
-    return new Blob(chunks, { type: "audio/mpeg" });
-  } finally {
-    try { client.close(); } catch {}
-  }
-}
 
 async function serverTts(text, voice) {
   const r = await fetch("/api/tts", {
@@ -40,7 +20,7 @@ async function serverTts(text, voice) {
   });
   if (!r.ok) {
     let msg = `Voice server error (${r.status})`;
-    try { msg = (await r.json()).error || msg; } catch {}
+    try { const j = await r.json(); if (j?.error) msg = j.error; } catch {}
     throw new Error(msg);
   }
   return r.blob();
@@ -51,27 +31,61 @@ export async function synthesizeSpeech(text, voice) {
   if (!clean) throw new Error("No text to speak");
   const errors = [];
   try {
-    const blob = await browserEdgeTts(clean, voice);
+    const blob = await edgeTtsSynthesize(clean, voice, { timeoutMs: 25000, attempts: 2 });
     return { blob, engine: "browser-neural" };
-  } catch (e) { errors.push(`direct: ${e?.message || e}`); }
+  } catch (e) { errors.push(`direct: ${describeErr(e)}`); }
   try {
     const blob = await serverTts(clean, voice);
     return { blob, engine: "server-neural" };
-  } catch (e) { errors.push(`server: ${e?.message || e}`); }
+  } catch (e) { errors.push(`server: ${describeErr(e)}`); }
   throw new Error(`Voice generation failed. ${errors.join(" · ")}`);
 }
 
-// Cached sample playback for voice cards. Returns { url, audio } so the UI
-// can stop/restart playback.
-export async function playVoiceSample(sampleText, voice) {
-  const key = `${voice}::${sampleText.slice(0, 80)}`;
+// Built-in OS voice preview (no audio file — playback only). Returns a promise
+// resolving when speech ends, or null if speechSynthesis is unavailable.
+export function speakWithSystemVoice(text, lang = "en") {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    u.rate = 1;
+    u.pitch = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const match =
+      voices.find((v) => (v.lang || "").toLowerCase().startsWith(u.lang.toLowerCase())) ||
+      voices.find((v) => (v.lang || "").toLowerCase().startsWith(lang));
+    if (match) u.voice = match;
+    const done = new Promise((res) => {
+      u.onend = () => res(true);
+      u.onerror = () => res(false);
+      // Safety net for browsers that drop callbacks.
+      setTimeout(() => res(true), Math.min(25000, 3000 + text.length * 90));
+    });
+    window.speechSynthesis.speak(u);
+    return done;
+  } catch {
+    return null;
+  }
+}
+
+// Cached sample playback for voice cards.
+// Returns { via: "neural", audio } or { via: "system", done, error }.
+export async function playVoiceSample(sampleText, voiceId, lang = "en") {
+  const key = `${voiceId}::${sampleText.slice(0, 80)}`;
   let url = sampleCache.get(key);
   if (!url) {
-    const { blob } = await synthesizeSpeech(sampleText, voice);
-    url = URL.createObjectURL(blob);
-    sampleCache.set(key, url);
+    try {
+      const { blob } = await synthesizeSpeech(sampleText, voiceId);
+      url = URL.createObjectURL(blob);
+      sampleCache.set(key, url);
+    } catch (e) {
+      const done = speakWithSystemVoice(sampleText, lang);
+      if (done) return { via: "system", audio: null, url: null, done, error: e };
+      throw e;
+    }
   }
   const audio = new Audio(url);
   await audio.play();
-  return { url, audio };
+  return { via: "neural", audio, url };
 }
