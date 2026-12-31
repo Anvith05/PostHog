@@ -29,7 +29,44 @@ const POINTS = [
 ];
 const CHAPTERS = ["The hook", "The mechanism", "Why the obvious answer misleads", "A concrete example", "The common mistake", "The deciding constraint", "Putting it together"];
 
-export function generateDraft(topic, niche, mode) {
+const HOOKS_HI = [
+  "ज़्यादातर लोग {t} को बिल्कुल गलत तरीके से समझते हैं — और यही एक गलतफ़हमी आगे चलकर सबसे बड़ी रुकावट बनती है।",
+  "यहाँ वह बात है जो कोई नहीं बताता {t} के बारे में: सबसे आसान जवाब ही सबसे कम काम का होता है।",
+  "क्या होगा अगर {t} असल में आपकी सोच से कहीं ज़्यादा आसान हो — बस एक मैकेनिज़्म समझना हो?",
+  "एक सेकंड सोचिए {t} के बारे में। आपके दिमाग में जो तस्वीर है, उसमें शायद सबसे ज़रूरी टुकड़ा गायब है।",
+];
+const POINTS_HI = [
+  ["पहले मैकेनिज़्म, लेबल नहीं", "सारी तकनीकी बातें छोड़िए। {T} तब साफ़ हो जाता है जब आप एक आसान सवाल पूछते हैं: दरअसल कदम-दर-कदम क्या हो रहा है? अगर आप इसे बिना किसी कठिन शब्द के समझा सकते हैं, तो आप सच में समझ गए हैं।"],
+  ["आसान जवाब क्यों भटकाता है", "आसान जवाब इसलिए सही लगता है क्योंकि वह जाना-पहचाना है, इसलिए नहीं कि वह पूरा है। {t} में वही छोटा रास्ता असली समझौता छिपा देता है — और असली फैसले उसी समझौते में रहते हैं।"],
+  ["एक ठोस उदाहरण", "कोई छोटा, रोज़मर्रा का उदाहरण लीजिए और उसे धीरे-धीरे चलाकर देखिए। अगर {t} की आपकी व्याख्या एक ठोस उदाहरण पर टिक नहीं पाती, तो वह नारा है, समझ नहीं।"],
+  ["लगभग हर कोई यही गलती करता है", "{t} के साथ आम गलती यह है कि लोग इसे एक चीज़ समझते हैं, जबकि यह एक कड़ी-दर-कड़ी प्रक्रिया है। हर कड़ी को अलग करके देखिए, और रहस्य खत्म — हर कड़ी अपने आप में बिल्कुल साधारण है।"],
+  ["अंतिम परिणाम तय करने वाली सीमा", "{t} की हर अच्छी व्याख्या अंत में एक ही जगह पहुँचती है: एक सीमा जो बाकी सब कुछ तय करती है। अपनी सीमा पहचानिए, अपने फैसलों में उसका सम्मान कीजिए, और आप सिस्टम से लड़ना बंद करके उसका इस्तेमाल शुरू कर देंगे।"],
+  ["इसे लागू करने का सही तरीका", "तो व्यावहारिक कदम छोटा और साफ़ है: लेबल नहीं, मैकेनिज़्म लागू कीजिए। {t} को अपने आप में एक वाक्य में समझाइए, एक उदाहरण पर परखिए, और आप इसे तथ्यों की सूची से कहीं लंबे समय तक याद रखेंगे।"],
+];
+const CHAPTERS_HI = ["शुरुआत", "मैकेनिज़्म", "आसान जवाब क्यों भटकाता है", "एक ठोस उदाहरण", "आम गलती", "अंतिम सीमा", "निष्कर्ष"];
+
+export function generateDraftHi(topic, niche, mode) {
+  const t = (topic || "यह विषय").trim().replace(/\.$/, "");
+  const T = t;
+  const rnd = seededRand(hashStr((t + niche + "hi").toLowerCase()));
+  const nPoints = mode === "shorts" ? 3 : 5;
+  const start = Math.floor(rnd() * POINTS_HI.length);
+  const points = Array.from({ length: nPoints }, (_, i) => POINTS_HI[(start + i) % POINTS_HI.length]);
+  const fill = (s) => s.replaceAll("{T}", T).replaceAll("{t}", t);
+  const scenes = [{ text: fill(HOOKS_HI[Math.floor(rnd() * HOOKS_HI.length)]), headline: t.slice(0, 42), query: t, chapter: CHAPTERS_HI[0] }];
+  points.forEach(([headline, body], i) => {
+    scenes.push({ text: fill(body), headline, query: t, chapter: i === 0 || rnd() < 0.4 ? CHAPTERS_HI[Math.min(1 + i, CHAPTERS_HI.length - 1)] : "" });
+  });
+  scenes.push({
+    text: `बस यही पूरी तस्वीर है: कोई ट्रिक नहीं, सिर्फ़ एक मैकेनिज़्म, एक उदाहरण, और एक सीमा। अगर इससे ${t} आपकी समझ में आ गया, तो सब्सक्राइब कीजिए — हर हफ़्ते एक विचार, सही तरीके से समझाया हुआ।`,
+    headline: "मुख्य बात", query: t, chapter: "",
+  });
+  const short = t.length <= 52 ? t : t.slice(0, 49) + "…";
+  return { title: short, titles: [short, `${T} — वह एक विचार जो सब आसान बना देगा`, `जो बात कोई नहीं बताता: ${T}`], scenes, provider: "draft" };
+}
+
+export function generateDraft(topic, niche, mode, lang = "en") {
+  if (lang === "hi") return generateDraftHi(topic, niche, mode);
   const t = (topic || "this topic").trim().replace(/\.$/, "");
   const T = t.charAt(0).toUpperCase() + t.slice(1);
   const lower = t.charAt(0).toLowerCase() + t.slice(1);
@@ -61,6 +98,8 @@ const RISKY = [
   [/\b(cures?|heals?|treats?)\s+(cancer|diabetes|all diseases)\b/i, "Unsubstantiated medical cure claim."],
   [/double your money/i, "“Double your money” promise rejected."],
   [/clone\s+(the\s+)?voice\s+of/i, "Voice cloning a real person without consent is blocked."],
+  [/(गारंटी|गारण्टी)[^.]{0,30}(मुनाफा|कमाई|पैसा|धन)/, "गारंटी वाले पैसों के दावे YouTube पर प्रतिबंधित हैं।"],
+  [/जल्दी अमीर|पैसा दोगुना/, "“जल्दी अमीर / पैसा दोगुना” जैसे दावे अस्वीकार कर दिए जाते हैं।"],
 ];
 
 export function checkCompliance(script) {
@@ -71,7 +110,7 @@ export function checkCompliance(script) {
   if (script.scenes.length < 3) blockers.push("Fewer than 3 scenes — add real structure (hook, body, payoff).");
   for (const [re, msg] of RISKY) if (re.test(text)) blockers.push(msg);
   const first = script.scenes[0]?.text?.toLowerCase() || "";
-  if (!/(^|\s)(imagine|what if|here's|stop|most people|actually|think about|nobody tells)|(\?)/.test(first.split(/\s+/).slice(0, 25).join(" ")))
+  if (!/(^|\s)(imagine|what if|here's|stop|most people|actually|think about|nobody tells|सोचिए|असल में|ज़्यादातर लोग|क्या आप जानते|कोई नहीं बताता)|(\?)/.test(first.split(/\s+/).slice(0, 25).join(" ")))
     warnings.push("Weak opening hook — first 5 seconds decide retention. Add a question or surprising claim.");
   const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
   const dup = sentences.length ? 1 - new Set(sentences).size / sentences.length : 0;

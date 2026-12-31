@@ -16,9 +16,10 @@ export async function POST(req) {
   const key = process.env.OPENROUTER_API_KEY || "";
   if (!key) return NextResponse.json({ provider: "local-draft", script: null });
   try {
-    const { topic, niche, mode } = await req.json();
+    const { topic, niche, mode, lang } = await req.json();
     const model = process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
     const target = mode === "shorts" ? "~110-140 words, 5-7 scenes, under 60 seconds" : "~320-420 words, 7-10 scenes, 2-3 minutes";
+    const langNote = lang === "hi" ? "\nWrite the ENTIRE script in Hindi (Devanagari script), spoken style. Headlines also in Hindi." : "";
     const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
@@ -26,7 +27,7 @@ export async function POST(req) {
         model, temperature: 0.8,
         messages: [
           { role: "system", content: SYSTEM },
-          { role: "user", content: `Topic: ${topic}\nNiche: ${niche}\nLength: ${target}. Each scene text = 1-3 spoken sentences.` },
+          { role: "user", content: `Topic: ${topic}\nNiche: ${niche}\nLength: ${target}. Each scene text = 1-3 spoken sentences.${langNote}` },
         ],
       }),
     });

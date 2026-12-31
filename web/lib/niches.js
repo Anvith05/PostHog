@@ -20,6 +20,29 @@ export const VOICES = {
   "en-GB-RyanNeural": "Ryan · British · Male",
 };
 
+export const LANGUAGES = {
+  en: {
+    label: "English",
+    sample: "Hello! I will narrate your video in this voice. Listen and pick the one you like.",
+    voices: VOICES,
+  },
+  hi: {
+    label: "हिन्दी · Hindi",
+    sample: "नमस्ते! मैं आपकी वीडियो में इसी आवाज़ में बोलूँगा। सुनिए और अपना पसंदीदा चुनिए।",
+    voices: {
+      "hi-IN-SwaraNeural": "Swara · हिन्दी · महिला",
+      "hi-IN-MadhurNeural": "Madhur · हिन्दी · पुरुष",
+    },
+    ideas: [
+      "इंडेक्स फंड आसान भाषा में कैसे काम करते हैं",
+      "महंगाई आपकी बचत को चुपके से कैसे खा जाती है",
+      "सुबह जल्दी उठने का सही तरीका",
+      "मोबाइल धीरे क्यों हो जाता है और कैसे ठीक करें",
+      "नींद के दौरान दिमाग में क्या होता है",
+    ],
+  },
+};
+
 export const QUALITY = {
   hd:   { label: "HD 720p", long: [1280, 720],  shorts: [720, 1280] },
   fast: { label: "Fast 480p", long: [854, 480], shorts: [540, 960] },

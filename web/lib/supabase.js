@@ -15,11 +15,11 @@ export function publicVideoUrl(storagePath) {
   return `${url}/storage/v1/object/public/${BUCKET}/${storagePath}`;
 }
 
-export async function saveVideoToCloud({ blob, title, niche, mode, voice, durationSec, project }) {
+export async function saveVideoToCloud({ blob, title, niche, mode, voice, durationSec, project, ext = "mp4" }) {
   if (!supabase) throw new Error("Database not connected in this environment.");
-  const path = `${crypto.randomUUID()}.mp4`;
+  const path = `${crypto.randomUUID()}.${ext}`;
   const { error: upErr } = await supabase.storage.from(BUCKET).upload(path, blob, {
-    contentType: "video/mp4", cacheControl: "3600", upsert: false,
+    contentType: blob.type || (ext === "webm" ? "video/webm" : "video/mp4"), cacheControl: "3600", upsert: false,
   });
   if (upErr) throw upErr;
   let projectId = null;

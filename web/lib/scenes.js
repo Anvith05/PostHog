@@ -65,6 +65,18 @@ export function sceneImageBlob(scene, index, W, H, palette, accent) {
   return new Promise((res) => c.toBlob(res, "image/png"));
 }
 
+export function drawCaption(ctx, text, W, H) {
+  const fontSize = Math.max(20, Math.round(W * 0.030));
+  ctx.font = `700 ${fontSize}px system-ui, Arial, sans-serif`;
+  const lines = wrap(ctx, text, W * 0.80).slice(0, 2);
+  const lh = fontSize * 1.3; const boxH = lh * lines.length + 28;
+  const y0 = H - 170 - boxH / 2 + 60;
+  ctx.fillStyle = "rgba(0,0,0,0.78)";
+  ctx.beginPath(); ctx.roundRect(W * 0.06, y0, W * 0.88, boxH, 18); ctx.fill();
+  ctx.fillStyle = "#FFFFFF"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  lines.forEach((line, i) => ctx.fillText(line, W / 2, y0 + 14 + i * lh));
+}
+
 export function captionPng(text, W) {
   const H = 150;
   const c = document.createElement("canvas"); c.width = W; c.height = H;

@@ -44,10 +44,15 @@ export async function POST(req) {
     const clean = text.trim().slice(0, 2000);
     if (!clean) return NextResponse.json({ error: "Empty text" }, { status: 400 });
     const v = VOICE_RE.test(voice || "") ? voice : "en-IN-NeerjaNeural";
-    try {
-      const buf = await edgeTts(clean, v);
-      return new NextResponse(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
-    } catch (e1) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const buf = await edgeTts(clean, v);
+        return new NextResponse(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
+      } catch (e) { lastErr = e; }
+    }
+    const e1 = lastErr;
+    {
       try {
         const buf = await googleTts(clean, v.slice(0, 2) === "en" ? "en" : v.slice(0, 2));
         return new NextResponse(buf, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store", "X-Voice-Fallback": "google" } });
