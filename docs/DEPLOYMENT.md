@@ -28,14 +28,30 @@ metadata to Supabase:
    server-side only — never ship it to a browser).
 `storage.sync_run()` then upserts one row per render. Failures are silent — rendering never depends on it.
 
-## Vercel — honest limitations
-Vercel is excellent for static/Next.js front-ends, but it is the **wrong place to render video**:
-serverless functions have short timeouts, size limits, and no persistent disk, and
-ffmpeg+TTS renders take minutes. Sensible split if you want Vercel in the picture:
-- **Vercel:** a public landing/channel page or a read-only stats dashboard (static).
-- **Your machine / GitHub Actions / a small VM:** rendering + upload.
-- **Supabase:** shared run metadata between the two.
-Do not try to force ffmpeg into a Vercel function; you'll fight the platform instead of making videos.
+## Website on Vercel + Supabase (the `web/` Next.js studio) — how rendering works there
+The website **is** deployed on Vercel (project root directory `web/`), and it
+works end-to-end (create → render → download MP4) despite serverless limits,
+because of this split:
+
+- **Vercel hosts:** the Next.js studio UI + two tiny API routes — `/api/tts`
+  (neural voice via Edge TTS WebSocket, Google TTS fallback; seconds per scene)
+  and `/api/script` (optional OpenRouter draft when `OPENROUTER_API_KEY` is set).
+- **The browser renders:** FFmpeg.wasm + Canvas-generated scenes assemble the
+  MP4 locally on the visitor's device (`web/lib/render.js`). No server-time or
+  binary-size limits involved, and the file is downloadable immediately.
+- **Supabase stores:** `yt_projects` + `yt_videos` rows and finished MP4s in the
+  public `yt-renders` storage bucket (schema: `supabase/web_schema.sql`, applied
+  to the dedicated `yt-autopilot` project). The browser uses the publishable
+  anon key + RLS; the service-role key is never shipped to the web app.
+- **Env vars on Vercel:** `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable key), optional
+  `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` (server-only).
+
+Trade-off to know: browser rendering speed depends on the visitor's device
+(720p a few minutes; Fast 480p much quicker), and the tab must stay open during
+a render. For batch/high-volume work, the Python CLI + GitHub Actions renderer
+below remains the heavier-duty path — both share niches, compliance logic and
+output formats.
 
 ## Docker (reproducible renderer anywhere)
 ```bash

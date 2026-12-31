@@ -58,6 +58,22 @@ yt-autopilot upload  output/how-index-funds-work-beginner-friendly   # needs You
 
 Shorts (`--mode shorts`, 1080×1920, <60s) work the same way.
 
+## 🌐 Website (Vercel + Supabase) — easiest way to use it
+
+The `web/` Next.js studio is deployed on Vercel with data in Supabase:
+
+1. Type a topic → pick niche/voice/quality → **Generate script draft**
+2. Edit scenes in your own words (compliance check updates live)
+3. **Render video** — neural voiceover + visuals + captions assemble **in your browser** (FFmpeg.wasm), then **Download MP4** (+ .srt captions + thumbnail PNG)
+4. Finished videos auto-save to your Supabase library (`yt_projects` / `yt_videos` + `yt-renders` storage) for re-download anytime
+
+```bash
+cd web && cp .env.example .env.local   # fill Supabase URL + publishable anon key
+npm install && npm run dev             # http://localhost:3000
+```
+
+Optional: set `OPENROUTER_API_KEY` (free models) for AI script drafts; without it the built-in draft writer is used. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel/Supabase split and why rendering runs in the browser.
+
 ## The free stack (no card, no per-video fees)
 
 | Stage | Tool (open-source / free tier) | Why |
