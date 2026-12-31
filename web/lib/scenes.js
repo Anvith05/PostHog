@@ -1,5 +1,7 @@
 // Canvas-generated visuals — same design language as the Python renderer
 // (solid colour + pattern shapes + amber chip), generated in the browser.
+// Scenes may optionally carry a real photo (sc.image, a copyright-free image
+// picked during Research) which is drawn cover-fit behind the headline.
 
 function seededRand(seed) {
   let a = seed || 1;
@@ -17,24 +19,46 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 
-export function drawScene(ctx, scene, index, W, H, palette, accent) {
-  const rgb = `rgb(${palette[0]},${palette[1]},${palette[2]})`;
-  ctx.fillStyle = rgb; ctx.fillRect(0, 0, W, H);
-  const rnd = seededRand(hashStr(scene.text + index));
-  // soft pattern circles
-  ctx.fillStyle = "rgba(255,255,255,0.07)";
-  for (let i = 0; i < 7; i++) {
-    const r = (40 + rnd() * 140) * (W / 1280);
-    ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H * 0.5, r, 0, Math.PI * 2); ctx.fill();
-  }
-  // rising bars motif (bottom right)
-  const bars = 9; const bw = W * 0.012;
-  for (let i = 0; i < bars; i++) {
-    const bh = H * 0.10 * (0.4 + rnd()) * (0.7 + (i / bars) * 0.6);
-    const x = W * 0.70 + i * (W * 0.25 / bars);
-    ctx.fillStyle = accent; ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.roundRect(x, H - bh - H * 0.09, bw * 1.6, bh, 8 * W / 1280); ctx.fill();
-    ctx.globalAlpha = 1;
+// Photo loading via the same-origin proxy (/api/img) so canvas pixels stay
+// untainted by CORS. Bitmaps are cached per URL for the session.
+const imgCache = new Map();
+async function loadBitmap(url) {
+  if (imgCache.has(url)) return imgCache.get(url);
+  const p = (async () => {
+    const r = await fetch(`/api/img?url=${encodeURIComponent(url)}`);
+    if (!r.ok) throw new Error(`image fetch ${r.status}`);
+    const blob = await r.blob();
+    return await createImageBitmap(blob);
+  })();
+  imgCache.set(url, p);
+  return p;
+}
+function drawCover(ctx, bmp, W, H) {
+  const s = Math.max(W / bmp.width, H / bmp.height);
+  const w = bmp.width * s, h = bmp.height * s;
+  ctx.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+}
+
+export function drawScene(ctx, scene, index, W, H, palette, accent, skipBg = false) {
+  if (!skipBg) {
+    const rgb = `rgb(${palette[0]},${palette[1]},${palette[2]})`;
+    ctx.fillStyle = rgb; ctx.fillRect(0, 0, W, H);
+    const rnd = seededRand(hashStr(scene.text + index));
+    // soft pattern circles
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    for (let i = 0; i < 7; i++) {
+      const r = (40 + rnd() * 140) * (W / 1280);
+      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H * 0.5, r, 0, Math.PI * 2); ctx.fill();
+    }
+    // rising bars motif (bottom right)
+    const bars = 9; const bw = W * 0.012;
+    for (let i = 0; i < bars; i++) {
+      const bh = H * 0.10 * (0.4 + rnd()) * (0.7 + (i / bars) * 0.6);
+      const x = W * 0.70 + i * (W * 0.25 / bars);
+      ctx.fillStyle = accent; ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.roundRect(x, H - bh - H * 0.09, bw * 1.6, bh, 8 * W / 1280); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
   const margin = W * 0.13;
   // kicker chip with scene number — inside the Ken Burns safe margin
@@ -59,9 +83,23 @@ export function drawScene(ctx, scene, index, W, H, palette, accent) {
   }
 }
 
-export function sceneImageBlob(scene, index, W, H, palette, accent) {
+export async function sceneImageBlob(scene, index, W, H, palette, accent) {
   const c = document.createElement("canvas"); c.width = W; c.height = H;
-  drawScene(c.getContext("2d"), scene, index, W, H, palette, accent);
+  const ctx = c.getContext("2d");
+  let drewPhoto = false;
+  if (scene.image) {
+    try {
+      const bmp = await loadBitmap(scene.image);
+      drawCover(ctx, bmp, W, H);
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, "rgba(0,0,0,0.74)");
+      g.addColorStop(0.55, "rgba(0,0,0,0.38)");
+      g.addColorStop(1, "rgba(0,0,0,0.18)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      drewPhoto = true;
+    } catch { /* fall back to generated visual */ }
+  }
+  drawScene(ctx, scene, index, W, H, palette, accent, drewPhoto);
   return new Promise((res) => c.toBlob(res, "image/png"));
 }
 
@@ -93,26 +131,75 @@ export function captionPng(text, W) {
   return new Promise((res) => c.toBlob(res, "image/png"));
 }
 
-export function thumbnailBlob(title, palette, accent) {
-  const W = 1280, H = 720;
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = `rgb(${palette[0]},${palette[1]},${palette[2]})`; ctx.fillRect(0, 0, W, H);
-  // target rings motif on the right
-  const cx = W * 0.80, cy = H / 2;
-  ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, cy, 190, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = `rgb(${palette[0]},${palette[1]},${palette[2]})`; ctx.beginPath(); ctx.arc(cx, cy, 120, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, cy, 42, 0, Math.PI * 2); ctx.fill();
-  const phrase = (title || "Watch this").replace(/\[(.*?)\]/g, "$1").toUpperCase()
-    .split(/\s+/).filter((w) => !["HOW", "THE", "A", "AN", "WHAT", "WHY"].includes(w)).slice(0, 5).join(" ") || "WATCH THIS";
-  ctx.font = `900 92px system-ui, Arial, sans-serif`;
-  const lines = wrap(ctx, phrase, W * 0.58).slice(0, 3);
-  let y = H * 0.28;
+// ── Thumbnails: three professional styles, pick before rendering ────────────
+function thumbText(ctx, title, x, y, maxW, size) {
+  const phrase = (title || "Watch this").replace(/\[([^\]]+)\]/g, "$1").toUpperCase()
+    .split(/\s+/).filter((w) => !["HOW", "THE", "A", "AN", "WHAT", "WHY", "AND"].includes(w)).slice(0, 6).join(" ") || "WATCH THIS";
+  ctx.font = `900 ${size}px system-ui, Arial, sans-serif`;
+  ctx.textAlign = "left"; ctx.textBaseline = "top";
+  const lines = wrap(ctx, phrase, maxW).slice(0, 3);
+  let yy = y;
   for (const line of lines) {
-    ctx.lineWidth = 7; ctx.strokeStyle = "#000000"; ctx.strokeText(line, W * 0.07, y);
-    ctx.fillStyle = "#FFFFFF"; ctx.fillText(line, W * 0.07, y);
-    y += 105;
+    ctx.lineWidth = size * 0.16; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,0.88)";
+    ctx.strokeText(line, x, yy);
+    ctx.fillStyle = "#FFFFFF"; ctx.fillText(line, x, yy);
+    yy += size * 1.14;
   }
-  ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(W * 0.07, y + 6, 220, 18, 9); ctx.fill();
-  return new Promise((res) => c.toBlob(res, "image/png"));
+  return yy;
+}
+
+export async function thumbnailVariants(title, palette, accent, imageUrl) {
+  const W = 1280, H = 720;
+  const out = [];
+  const rgb = `rgb(${palette[0]},${palette[1]},${palette[2]})`;
+  const toBlob = (c) => new Promise((r) => c.toBlob(r, "image/png"));
+
+  // 1) Bold — niche gradient + target rings + heavy type
+  {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, rgb); g.addColorStop(1, "#0b0d10");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const cx = W * 0.82, cy = H / 2;
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, cy, 200, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.beginPath(); ctx.arc(cx, cy, 128, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, cy, 44, 0, Math.PI * 2); ctx.fill();
+    const endY = thumbText(ctx, title, W * 0.07, H * 0.24, W * 0.60, 96);
+    ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect(W * 0.07, endY + 20, 240, 20, 10); ctx.fill();
+    out.push({ name: "Bold", blob: await toBlob(c) });
+  }
+
+  // 2) Photo — real copyright-free photo with bottom gradient + type
+  if (imageUrl) {
+    try {
+      const bmp = await loadBitmap(imageUrl);
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const ctx = c.getContext("2d");
+      drawCover(ctx, bmp, W, H);
+      const g = ctx.createLinearGradient(0, H * 0.30, 0, H);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,0.85)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = accent; ctx.fillRect(0, H - 14, W, 14);
+      thumbText(ctx, title, W * 0.06, H * 0.50, W * 0.88, 92);
+      out.push({ name: "Photo", blob: await toBlob(c) });
+    } catch { /* photo unavailable — Bold/Minimal still offered */ }
+  }
+
+  // 3) Minimal — near-black, huge type, single accent dash
+  {
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#0b0d10"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = accent; ctx.fillRect(W * 0.07, H * 0.17, 96, 14);
+    thumbText(ctx, title, W * 0.07, H * 0.29, W * 0.86, 102);
+    out.push({ name: "Minimal", blob: await toBlob(c) });
+  }
+
+  return out;
+}
+
+export async function thumbnailBlob(title, palette, accent, imageUrl) {
+  const v = await thumbnailVariants(title, palette, accent, imageUrl);
+  return v[0]?.blob || null;
 }

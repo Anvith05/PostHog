@@ -18,7 +18,7 @@ export async function POST(req) {
   try {
     const { topic, niche, mode, lang } = await req.json();
     const model = process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free";
-    const target = mode === "shorts" ? "~110-140 words, 5-7 scenes, under 60 seconds" : "~320-420 words, 7-10 scenes, 2-3 minutes";
+    const target = mode === "shorts" ? "~110-140 words, 5-7 scenes, under 60 seconds" : mode === "epic" ? "~1300-1500 words, 16-22 scenes, 9-11 minutes" : "~320-420 words, 7-10 scenes, 2-3 minutes";
     const langNote = lang === "hi" ? "\nWrite the ENTIRE script in Hindi (Devanagari script), spoken style. Headlines also in Hindi." : "";
     const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",

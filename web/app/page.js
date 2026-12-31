@@ -3,17 +3,39 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NICHES, LANGUAGES, QUALITY, paletteCss } from "../lib/niches";
 import { generateDraft, checkCompliance, estDuration, buildSrt } from "../lib/script";
-import { thumbnailBlob } from "../lib/scenes";
+import { thumbnailVariants } from "../lib/scenes";
 import { renderVideo } from "../lib/render";
 import { synthesizeSpeech, playVoiceSample } from "../lib/voices";
 import { supabase, dbConnected, saveVideoToCloud, listVideos, deleteVideo } from "../lib/supabase";
 
-const slugify = (s) => (s || "video").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "video";
+const slugify = (s) => (s || "video").toLowerCase().replace(/[^a-z0-9\u0900-\u097F]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "video";
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 const mb = (b) => `${(b / 1048576).toFixed(1)} MB`;
+const formatMode = (m) => (m === "shorts" ? "Shorts 9:16" : m === "epic" ? "Epic 16:9 · 9–12 min" : "Long 16:9");
+
+function deriveAngles(topic, suggestions = [], lang = "en") {
+  const seen = new Set(); const out = [];
+  const push = (a) => { const k = (a || "").toLowerCase().trim(); if (k && !seen.has(k)) { seen.add(k); out.push(a); } };
+  (suggestions || []).forEach(push);
+  if (lang === "hi") {
+    push(`${topic} आसान भाषा में समझिए`);
+    push(`जो बात कोई नहीं बताता: ${topic}`);
+    push(`${topic} में लोग 5 गलतियाँ क्या करते हैं`);
+    push(`${topic} का ईमानदार शुरुआती गाइड`);
+    push(`मैंने 30 दिन ${topic} खोजा — असल में क्या हुआ`);
+  } else {
+    push(`${topic} explained simply`);
+    push(`What nobody tells you about ${topic}`);
+    push(`5 mistakes people make with ${topic}`);
+    push(`${topic}: the honest beginner guide`);
+    push(`I explored ${topic} for 30 days — what actually happened`);
+  }
+  return out.slice(0, 8);
+}
 
 const STEPS = [
-  { id: "topic", label: "Topic & format", sub: "Language, niche, format" },
+  { id: "research", label: "Research", sub: "Past videos, facts & free photos" },
+  { id: "topic", label: "Topic & format", sub: "Angle, length, quality" },
   { id: "script", label: "Script", sub: "Edit scenes in your words" },
   { id: "voice", label: "Voice", sub: "Listen, then pick a narrator" },
   { id: "render", label: "Render & download", sub: "MP4 + captions + thumbnail" },
@@ -32,13 +54,25 @@ export default function Home() {
   const [lang, setLang] = useState("en");
   const [topic, setTopic] = useState("How index funds work for beginners");
   const [niche, setNiche] = useState("finance");
-  const [mode, setMode] = useState("long");
-  const [quality, setQuality] = useState("hd");
+  const [mode, setMode] = useState("epic");
+  const [quality, setQuality] = useState("fast");
   const [voice, setVoice] = useState("en-IN-NeerjaNeural");
   const [script, setScript] = useState(() => generateDraft("How index funds work for beginners", "finance", "long", "en"));
   const [selected, setSelected] = useState(0);
   const [genBusy, setGenBusy] = useState(false);
   const [reviewed, setReviewed] = useState(false);
+
+  // Research step
+  const [researchTopic, setResearchTopic] = useState(topic);
+  const [researchStatus, setResearchStatus] = useState("idle");
+  const [researchData, setResearchData] = useState(null);
+  const [researchError, setResearchError] = useState("");
+  const [selectedAngle, setSelectedAngle] = useState("");
+  const [heroImage, setHeroImage] = useState("");
+
+  // Thumbnails
+  const [thumbVars, setThumbVars] = useState([]);
+  const [selectedThumb, setSelectedThumb] = useState(0);
 
   const [rendering, setRendering] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -52,7 +86,7 @@ export default function Home() {
   const [libMsg, setLibMsg] = useState("");
 
   // Voice samples
-  const [sampleState, setSampleState] = useState({}); // voiceId -> loading|playing
+  const [sampleState, setSampleState] = useState({});
   const [sampleError, setSampleError] = useState("");
   const [testLine, setTestLine] = useState("");
   const audioRef = useRef(null);
@@ -63,7 +97,7 @@ export default function Home() {
   const langCfg = LANGUAGES[lang];
   const compliance = useMemo(() => checkCompliance({ ...script, provider: script.provider }), [script]);
   const estSec = useMemo(() => estDuration(script), [script]);
-  const size = QUALITY[quality][mode === "shorts" ? "shorts" : "long"];
+  const size = QUALITY[quality][mode] || QUALITY[quality].long;
   const voiceMeta = langCfg.voices[voice] || voice;
 
   async function refreshLibrary() {
@@ -73,16 +107,57 @@ export default function Home() {
   }
   useEffect(() => { refreshLibrary(); /* eslint-disable-next-line */ }, []);
 
+  // Regenerate thumbnail styles when entering the script step (or title/photo changes)
+  useEffect(() => {
+    if (step !== 2) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const vars = await thumbnailVariants(script.title || topic, palette, accent, heroImage || null);
+        if (!cancelled && vars.length) {
+          setThumbVars(vars.map((v) => ({ name: v.name, blob: v.blob, url: URL.createObjectURL(v.blob) })));
+          setSelectedThumb(0);
+        }
+      } catch {}
+    }, 450);
+    return () => { cancelled = true; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, script.title, heroImage, niche]);
+
   function applyDraft(draft) {
-    setScript(draft); setSelected(0); setReviewed(false); setResult(null);
+    const scenes = (draft.scenes || []).map((s, i) => (i === 0 && heroImage ? { ...s, image: heroImage } : s));
+    setScript({ ...draft, scenes }); setSelected(0); setReviewed(false); setResult(null);
   }
 
   function onLangChange(next) {
     setLang(next);
     const first = Object.keys(LANGUAGES[next].voices)[0];
     setVoice(first);
+    setResearchTopic(topic);
     stopSample();
   }
+
+  async function onResearch() {
+    const q = researchTopic.trim();
+    if (!q) return;
+    setResearchStatus("loading"); setResearchError(""); setResearchData(null); setSelectedAngle(""); setHeroImage("");
+    try {
+      const r = await fetch("/api/research", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: q, lang }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || `Research failed (${r.status})`);
+      setResearchData(data);
+      setResearchStatus("done");
+      setTopic(q);
+    } catch (e) {
+      setResearchStatus("error");
+      setResearchError(`Research request failed: ${String(e?.message || e).slice(0, 200)}. You can skip this step and type your topic in Step 2.`);
+    }
+  }
+
+  function pickAngle(a) { setSelectedAngle(a); setTopic(a); }
 
   async function onGenerate() {
     if (!topic.trim()) return;
@@ -175,7 +250,8 @@ export default function Home() {
         onStage: (_stage, msg, p) => { setProgressMsg(msg); if (typeof p === "number") setProgress(Math.round(p * 100)); },
       });
       const srt = buildSrt(script.scenes, out.durations);
-      const thumb = await thumbnailBlob(script.title, palette, accent);
+      const thumbVar = thumbVars[selectedThumb] || (await thumbnailVariants(script.title, palette, accent, heroImage || null))[0];
+      const thumb = thumbVar?.blob || null;
       const resultObj = {
         url: URL.createObjectURL(out.blob),
         ext: out.ext || "mp4",
@@ -206,10 +282,15 @@ export default function Home() {
   }
 
   async function onDownloadThumbnail() {
-    const blob = await thumbnailBlob(script.title, palette, accent);
-    if (!blob) return;
+    let vars = thumbVars;
+    if (!vars.length) {
+      const fresh = await thumbnailVariants(script.title, palette, accent, heroImage || null).catch(() => []);
+      vars = fresh.map((v) => ({ name: v.name, blob: v.blob, url: "" }));
+    }
+    const v = vars[selectedThumb] || vars[0];
+    if (!v?.blob) return;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `${slugify(script.title)}-thumbnail.png`; a.click();
+    a.href = URL.createObjectURL(v.blob); a.download = `${slugify(script.title)}-thumbnail-${v.name.toLowerCase()}.png`; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
@@ -224,8 +305,8 @@ export default function Home() {
   }
 
   const selScene = script.scenes[selected] || script.scenes[0];
-  const thumbPhrase = (script.title || topic).split(/\s+/).filter((w) => !["how", "the", "a", "an", "what", "why"].includes(w.toLowerCase())).slice(0, 5).join(" ");
-  const stepDone = [Boolean(topic.trim()), compliance.blockers.length === 0, Boolean(voice), Boolean(result)];
+  const stepDone = [researchStatus === "done", Boolean(topic.trim()), compliance.blockers.length === 0, Boolean(voice), Boolean(result)];
+  const researchImages = researchData?.images || [];
 
   return (
     <>
@@ -235,7 +316,7 @@ export default function Home() {
             <div className="logo"><Logo /></div>
             <div>
               <div className="brand-name">yt-autopilot <span style={{ color: "var(--accent)" }}>studio</span></div>
-              <div className="brand-sub">Free YouTube video maker · voiceover in English &amp; Hindi</div>
+              <div className="brand-sub">Free YouTube video maker · research-first · English &amp; Hindi</div>
             </div>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
@@ -248,7 +329,7 @@ export default function Home() {
       <main className="wrap">
         <section className="hero">
           <h1>Make a monetizable video, step by step</h1>
-          <p>One step at a time: topic → script → voice → render. Everything is free; rendering runs in your browser and you download the finished MP4.</p>
+          <p>Research first, then topic → script → voice → render. Everything is free; rendering runs in your browser and you download the finished MP4.</p>
         </section>
 
         {/* Stepper */}
@@ -262,10 +343,101 @@ export default function Home() {
         </nav>
 
         <div className="wizard">
-          {/* ───── STEP 1 · TOPIC ───── */}
+          {/* ───── STEP 1 · RESEARCH ───── */}
           {step === 0 && (
             <section>
-              <h2><span className="num">1</span> Topic &amp; format</h2>
+              <h2><span className="num">1</span> Research — gather before you create</h2>
+              <p className="hint">Type any topic. We search past YouTube videos, articles, Wikipedia and copyright-free photo libraries — so you can learn what already exists, pick a fresh angle, and never copy anyone. This is inspiration only.</p>
+
+              <label className="field-label" htmlFor="research-topic">Topic to research</label>
+              <div className="research-bar">
+                <input id="research-topic" type="text" value={researchTopic} onChange={(e) => setResearchTopic(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") onResearch(); }}
+                  placeholder={lang === "hi" ? "जैसे: इंडेक्स फंड" : "e.g. index funds for beginners"} />
+                <button className="btn btn-primary" type="button" onClick={onResearch} disabled={researchStatus === "loading" || !researchTopic.trim()} style={{ width: "auto", paddingInline: 26 }}>
+                  {researchStatus === "loading" ? "Searching…" : "🔎 Gather research"}
+                </button>
+              </div>
+              <p className="hint" style={{ marginTop: 8 }}>Language follows Step 2 below — currently <b style={{ color: "var(--text)" }}>{langCfg.label}</b>. <button type="button" className="btn btn-ghost btn-sm" style={{ padding: "3px 10px" }} onClick={() => onLangChange(lang === "en" ? "hi" : "en")}>Switch to {lang === "en" ? "हिन्दी · Hindi" : "English"}</button></p>
+
+              {researchStatus === "loading" && <div className="card spin" style={{ color: "var(--muted)" }}>Searching past videos, articles, Wikipedia and free photo libraries in parallel…</div>}
+              {researchError && <div className="error-box">{researchError}</div>}
+
+              {researchStatus === "done" && researchData && (
+                <>
+                  {researchData.partial && (researchData.videos.length + researchData.articles.length + researchData.images.length === 0 && !researchData.wiki) && (
+                    <div className="error-box">Most sources were unreachable right now (rate limits happen). Please try again in a minute — or skip to Step 2 and type your topic.</div>
+                  )}
+                  <div className="res-grid">
+                    <div className="res-card">
+                      <h3>Past videos on this topic</h3>
+                      {researchData.videos.length ? (
+                        <ul>
+                          {researchData.videos.map((v, i) => (
+                            <li key={i}><a href={v.url} target="_blank" rel="noreferrer">{v.title}</a></li>
+                          ))}
+                        </ul>
+                      ) : <p>No videos found in search right now.</p>}
+                      <div className="res-note">For inspiration only — watch the gaps they left, then say it in your own words. Never re-upload or copy others&rsquo; content.</div>
+                    </div>
+
+                    <div className="res-card">
+                      <h3>Articles &amp; facts</h3>
+                      {researchData.articles.length ? (
+                        <ul>
+                          {researchData.articles.slice(0, 6).map((a, i) => (
+                            <li key={i}>
+                              <a href={a.url} target="_blank" rel="noreferrer">{a.title}</a>
+                              {a.snippet && <span className="res-snippet">{a.snippet}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p>No articles found right now.</p>}
+                      {researchData.wiki && (
+                        <>
+                          <h3 style={{ marginTop: 14 }}>Wikipedia · <a href={researchData.wiki.url} target="_blank" rel="noreferrer">{researchData.wiki.title}</a></h3>
+                          <p>{researchData.wiki.extract || "Open the link for the full summary — use facts, not sentences."}</p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="res-card" style={{ marginTop: 14 }}>
+                    <h3>Copyright-free photos (Creative Commons · Openverse)</h3>
+                    <p className="res-note" style={{ marginTop: 0 }}>Tap a photo to use it as your thumbnail background + Scene 1 visual. Licenses are shown — CC content is legal to use with attribution noted.</p>
+                    {researchImages.length ? (
+                      <div className="img-grid">
+                        {researchImages.map((im, i) => (
+                          <button key={i} type="button" className={`res-img ${heroImage === im.url ? "sel" : ""}`} onClick={() => setHeroImage(heroImage === im.url ? "" : im.url)}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={im.url} alt={im.title} loading="lazy" />
+                            <span className="cap">{im.license || "CC"} · {im.creator || "unknown author"}{heroImage === im.url ? " · ✓ selected" : ""}</span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : <p>No photos found right now — your generated visuals will be used instead.</p>}
+                  </div>
+
+                  <div className="res-card" style={{ marginTop: 14 }}>
+                    <h3>Angles you could take — tap one</h3>
+                    <p className="res-note" style={{ marginTop: 0 }}>Based on real searches people make. Picking one sets your topic for Step 2 — your own take, not a copy.</p>
+                    <div className="chip-wrap">
+                      {deriveAngles(researchData.topic, researchData.suggestions, lang).map((a) => (
+                        <button key={a} type="button" className="chip" style={selectedAngle === a ? { background: "var(--accent)", color: "var(--accent-dark)", fontWeight: 700 } : undefined} onClick={() => pickAngle(a)}>› {a}</button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <p className="hint" style={{ marginTop: 16 }}>Know your topic already? <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep(1)}>Skip research →</button></p>
+            </section>
+          )}
+
+          {/* ───── STEP 2 · TOPIC ───── */}
+          {step === 1 && (
+            <section>
+              <h2><span className="num">2</span> Topic &amp; format</h2>
               <p className="hint">Choose the video language first — voices, sample audio and the script draft will follow it.</p>
 
               <label className="field-label">Video language</label>
@@ -275,6 +447,12 @@ export default function Home() {
               </div>
 
               <label className="field-label" htmlFor="topic">Video topic</label>
+              {selectedAngle && (
+                <div className="res-note" style={{ marginTop: 0, marginBottom: 6 }}>
+                  Chosen research angle: <b style={{ color: "var(--text)" }}>{selectedAngle}</b>{" "}
+                  <button type="button" className="icon-btn" title="Clear angle" onClick={() => setSelectedAngle("")}>✕</button>
+                </div>
+              )}
               <input id="topic" type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder={lang === "hi" ? "जैसे: इंडेक्स फंड आसान भाषा में कैसे काम करते हैं" : "e.g. How index funds work for beginners"} />
               <div className="ideas">
                 {(lang === "hi" ? langCfg.ideas : nicheCfg.ideas).map((idea) => (
@@ -291,32 +469,57 @@ export default function Home() {
 
               <div className="two-col">
                 <div>
-                  <label className="field-label">Format</label>
+                  <label className="field-label">Format &amp; length</label>
                   <div className="segmented">
-                    <button type="button" className={mode === "long" ? "active" : ""} onClick={() => setMode("long")}>Long · 16:9</button>
-                    <button type="button" className={mode === "shorts" ? "active" : ""} onClick={() => setMode("shorts")}>Shorts · 9:16</button>
+                    <button type="button" className={mode === "shorts" ? "active" : ""} onClick={() => setMode("shorts")}>Shorts · &lt;1m</button>
+                    <button type="button" className={mode === "long" ? "active" : ""} onClick={() => setMode("long")}>Long · ~3m</button>
+                    <button type="button" className={mode === "epic" ? "active" : ""} onClick={() => setMode("epic")}>Epic · 9–12m</button>
                   </div>
+                  <p className="hint" style={{ marginTop: 8, marginBottom: 0 }}>
+                    {mode === "shorts" ? "Vertical 9:16, under 60 seconds." : mode === "epic" ? "16:9, 9–12 minutes — best for watch-time and monetization." : "16:9, about 2–4 minutes."}
+                  </p>
                 </div>
                 <div>
                   <label className="field-label" htmlFor="quality">Render quality</label>
                   <select id="quality" value={quality} onChange={(e) => setQuality(e.target.value)}>
-                    <option value="hd">HD · {QUALITY.hd[mode === "shorts" ? "shorts" : "long"].join("×")}</option>
-                    <option value="fast">Fast · {QUALITY.fast[mode === "shorts" ? "shorts" : "long"].join("×")} (recommended first try)</option>
+                    <option value="fast">Fast · {QUALITY.fast[mode].join("×")} (recommended first try)</option>
+                    <option value="hd">HD · {QUALITY.hd[mode].join("×")}</option>
                   </select>
+                  <p className="hint" style={{ marginTop: 8, marginBottom: 0 }}>Long Epic videos render fastest at Fast quality in your browser.</p>
                 </div>
               </div>
             </section>
           )}
 
-          {/* ───── STEP 2 · SCRIPT ───── */}
-          {step === 1 && (
+          {/* ───── STEP 3 · SCRIPT ───── */}
+          {step === 2 && (
             <section>
-              <h2><span className="num">2</span> Script — make it yours</h2>
-              <p className="hint">Generate a draft, then rewrite scenes in your own words. Your edits and examples are what make a channel eligible for monetization.</p>
+              <h2><span className="num">3</span> Script — make it yours</h2>
+              <p className="hint">Generate a draft, then rewrite scenes in your own words and examples. That personal take is what makes a channel eligible for monetization.</p>
 
               <button className="btn btn-ghost btn-sm" type="button" onClick={onGenerate} disabled={genBusy || !topic.trim()}>
                 {genBusy ? "Writing…" : `✎ ${script.scenes.length ? "Regenerate draft" : "Generate draft"} from topic`}
               </button>
+              <span className="hint" style={{ marginLeft: 10 }}>{formatMode(mode)} · ~{mmss(estSec)} at current length</span>
+
+              {researchData && (
+                <details className="research-digest">
+                  <summary>Research gathered for “{researchData.topic}” — facts &amp; sources to write from</summary>
+                  {researchData.wiki && <p style={{ marginTop: 10 }}><b style={{ color: "var(--text)" }}>Wikipedia — {researchData.wiki.title}:</b> {researchData.wiki.extract}</p>}
+                  {researchData.articles?.length > 0 && (
+                    <>
+                      <p style={{ marginTop: 10, marginBottom: 4 }}><b style={{ color: "var(--text)" }}>Articles:</b></p>
+                      <ul>{researchData.articles.slice(0, 5).map((a, i) => <li key={i}><a href={a.url} target="_blank" rel="noreferrer">{a.title}</a>{a.snippet ? ` — ${a.snippet}` : ""}</li>)}</ul>
+                    </>
+                  )}
+                  {researchData.videos?.length > 0 && (
+                    <>
+                      <p style={{ marginTop: 10, marginBottom: 4 }}><b style={{ color: "var(--text)" }}>Past videos (inspiration only):</b></p>
+                      <ul>{researchData.videos.slice(0, 5).map((v, i) => <li key={i}><a href={v.url} target="_blank" rel="noreferrer">{v.title}</a></li>)}</ul>
+                    </>
+                  )}
+                </details>
+              )}
 
               <label className="field-label" htmlFor="vtitle" style={{ marginTop: 16 }}>Video title</label>
               <input id="vtitle" type="text" value={script.title || ""} onChange={(e) => { setScript((s) => ({ ...s, title: e.target.value })); setReviewed(false); }} maxLength={110} />
@@ -328,20 +531,39 @@ export default function Home() {
 
               <div className="preview-row">
                 <div>
-                  <label className="field-label">Thumbnail preview</label>
-                  <div className="thumb-preview" style={{ background: paletteCss(palette) }}>
-                    <div className="ring" style={{ borderColor: accent }} />
-                    <div className="thumb-phrase">{thumbPhrase || "Your title"}</div>
-                    <div className="thumb-bar" style={{ background: accent }} />
-                  </div>
-                  <button className="btn btn-ghost btn-sm" type="button" onClick={onDownloadThumbnail} style={{ marginTop: 10 }}>⬇ Thumbnail PNG</button>
+                  <label className="field-label">Thumbnail — pick a style</label>
+                  {thumbVars.length ? (
+                    <div className="thumb-variants">
+                      {thumbVars.map((v, i) => (
+                        <button key={v.name} type="button" className={`thumb-var ${selectedThumb === i ? "sel" : ""}`} onClick={() => setSelectedThumb(i)}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={v.url} alt={`${v.name} thumbnail`} />
+                          <span className="cap">{v.name}{selectedThumb === i ? " · ✓ selected" : ""}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="thumb-preview" style={{ background: paletteCss(palette) }}>
+                      <div className="ring" style={{ borderColor: accent }} />
+                      <div className="thumb-phrase">{(script.title || "Your title").toUpperCase()}</div>
+                      <div className="thumb-bar" style={{ background: accent }} />
+                    </div>
+                  )}
+                  <button className="btn btn-ghost btn-sm" type="button" onClick={onDownloadThumbnail} style={{ marginTop: 10 }}>⬇ Download selected thumbnail</button>
                 </div>
                 <div>
                   <label className="field-label">Scene preview (tap a scene below)</label>
                   <div className="slide-preview" style={{ background: paletteCss(palette), ["--sar"]: mode === "shorts" ? "9 / 16" : "16 / 9", maxWidth: mode === "shorts" ? 200 : "none", marginInline: mode === "shorts" ? "auto" : undefined }}>
-                    <span className="chipnum" style={{ background: accent }}>{String(selected + 1).padStart(2, "0")}</span>
-                    <div className="slide-headline">{selScene?.headline || "Scene headline"}</div>
-                    <div className="slide-caption">{(selScene?.text || "").split(/\s+/).slice(0, 9).join(" ")}…</div>
+                    {selScene?.image && (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={selScene.image} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+                        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg, rgba(0,0,0,0.74), rgba(0,0,0,0.30) 60%, rgba(0,0,0,0.15))" }} />
+                      </>
+                    )}
+                    <span className="chipnum" style={{ background: accent, position: "relative", zIndex: 1 }}>{String(selected + 1).padStart(2, "0")}</span>
+                    <div className="slide-headline" style={{ position: "relative", zIndex: 1 }}>{selScene?.headline || "Scene headline"}</div>
+                    <div className="slide-caption" style={{ zIndex: 1 }}>{(selScene?.text || "").split(/\s+/).slice(0, 9).join(" ")}…</div>
                   </div>
                 </div>
               </div>
@@ -362,6 +584,14 @@ export default function Home() {
                     <input type="text" value={sc.headline} onChange={(e) => setScene(i, { headline: e.target.value })} placeholder="On-screen headline" />
                     <input type="text" value={sc.query} onChange={(e) => setScene(i, { query: e.target.value })} placeholder="Visual theme (internal)" />
                   </div>
+                  {researchImages.length > 0 && (
+                    <select value={sc.image || ""} onChange={(e) => setScene(i, { image: e.target.value || undefined })} style={{ marginTop: 8 }} aria-label="Scene visual">
+                      <option value="">Generated visual</option>
+                      {researchImages.slice(0, 6).map((im, ki) => (
+                        <option key={ki} value={im.url}>{`Photo ${ki + 1}${im.url === heroImage ? " (hero)" : ""} — ${(im.title || "image").slice(0, 42)}`}</option>
+                      ))}
+                    </select>
+                  )}
                 </div>
               ))}
               <button className="btn btn-ghost btn-sm" type="button" onClick={addScene}>+ Add scene</button>
@@ -380,11 +610,11 @@ export default function Home() {
             </section>
           )}
 
-          {/* ───── STEP 3 · VOICE ───── */}
-          {step === 2 && (
+          {/* ───── STEP 4 · VOICE ───── */}
+          {step === 3 && (
             <section>
-              <h2><span className="num">3</span> Voice — listen before you choose</h2>
-              <p className="hint">Tap <b>▶ Listen</b> on any narrator to hear a real sample in the selected language, then tap the card to select it. All voices are free neural voices.</p>
+              <h2><span className="num">4</span> Voice — listen before you choose</h2>
+              <p className="hint">Tap <b>▶ Listen</b> on any narrator to hear a real sample in the selected language, then tap the card to select it. For the most natural documentary sound, try <b style={{ color: "var(--text)" }}>Andrew ★</b>. All voices are free neural voices with natural sentence pauses.</p>
 
               <div className="voice-grid">
                 {Object.entries(langCfg.voices).map(([voiceId, label]) => {
@@ -424,15 +654,15 @@ export default function Home() {
             </section>
           )}
 
-          {/* ───── STEP 4 · RENDER ───── */}
-          {step === 3 && (
+          {/* ───── STEP 5 · RENDER ───── */}
+          {step === 4 && (
             <section>
-              <h2><span className="num">4</span> Render &amp; download</h2>
-              <p className="hint">Voiceover, visuals, captions and editing run in your browser (FFmpeg.wasm, with a backup recorder if needed) — keep this tab open, then download your file.</p>
+              <h2><span className="num">5</span> Render &amp; download</h2>
+              <p className="hint">Voiceover, visuals, captions and editing run in your browser (FFmpeg.wasm, with a backup recorder if needed) — keep this tab open, then download your file. A 9–12 minute Epic at Fast quality typically takes a few minutes.</p>
 
               <div className="summary">
                 <div><small>Title</small><b>{script.title || "—"}</b></div>
-                <div><small>Format</small><b>{mode === "shorts" ? "Shorts 9:16" : "Long 16:9"} · {size.join("×")}</b></div>
+                <div><small>Format</small><b>{formatMode(mode)} · {size.join("×")}</b></div>
                 <div><small>Voice</small><b>{voiceMeta}</b></div>
                 <div><small>Script</small><b>{compliance.words} words · ~{mmss(estSec)}</b></div>
                 <div><small>Compliance</small><b>{compliance.score}/100</b></div>
@@ -484,17 +714,17 @@ export default function Home() {
           {/* Wizard navigation */}
           <div className="wizard-nav">
             <button type="button" className="btn btn-ghost btn-nav" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0 || rendering}>← Back</button>
-            <span className="step-count">Step {step + 1} of 4 · {STEPS[step].label}</span>
-            {step < 3 ? (
-              <button type="button" className="btn btn-primary btn-nav" disabled={step === 0 && !topic.trim()} onClick={() => setStep(step + 1)}>Continue →</button>
+            <span className="step-count">Step {step + 1} of 5 · {STEPS[step].label}</span>
+            {step < 4 ? (
+              <button type="button" className="btn btn-primary btn-nav" disabled={step === 1 && !topic.trim()} onClick={() => setStep(step + 1)}>Continue →</button>
             ) : <span style={{ width: 110 }} />}
           </div>
         </div>
 
         <div className="steps">
-          <div className="step-card"><b>Draft, then personalize</b><p>Generate a draft, rewrite scenes with your own examples. YouTube reviewers reward original commentary — templates alone get rejected.</p></div>
-          <div className="step-card"><b>Listen, then choose a voice</b><p>Every narrator has a real audio sample. Hindi and English neural voices are free — no API key, no per-video fee.</p></div>
-          <div className="step-card"><b>Download &amp; publish smart</b><p>Download the MP4 + captions, upload private in YouTube Studio, attach the .srt, confirm AI disclosure, then publish.</p></div>
+          <div className="step-card"><b>Research first, create second</b><p>Step 1 gathers past videos, articles, facts and copyright-free photos for the topic — inspiration to beat, never content to copy.</p></div>
+          <div className="step-card"><b>Listen, then choose a voice</b><p>Every narrator has a real audio sample with natural sentence pauses. Andrew ★ sounds like a documentary narrator. Hindi and English, all free.</p></div>
+          <div className="step-card"><b>Download &amp; publish smart</b><p>Download the MP4 + captions + your chosen thumbnail, upload private in YouTube Studio, attach the .srt, confirm AI disclosure, then publish.</p></div>
         </div>
 
         <section id="library">
@@ -504,13 +734,13 @@ export default function Home() {
           </p>
           {libMsg && <div className="error-box">{libMsg}</div>}
           {library.length === 0 ? (
-            <div className="card" style={{ color: "var(--muted)" }}>No saved videos yet — finish Step 4 and your video will appear here.</div>
+            <div className="card" style={{ color: "var(--muted)" }}>No saved videos yet — finish Step 5 and your video will appear here.</div>
           ) : (
             <div className="library-grid">
               {library.map((v) => (
                 <div className="lib-card" key={v.id}>
                   <h3>{v.title || "Untitled video"}</h3>
-                  <div className="lib-meta">{v.niche} · {v.mode === "shorts" ? "Shorts" : "Long"} · {v.size_bytes ? mb(v.size_bytes) : ""}{v.duration_sec ? ` · ${mmss(Number(v.duration_sec))}` : ""} · {new Date(v.created_at).toLocaleDateString()}</div>
+                  <div className="lib-meta">{v.niche} · {formatMode(v.mode)} · {v.size_bytes ? mb(v.size_bytes) : ""}{v.duration_sec ? ` · ${mmss(Number(v.duration_sec))}` : ""} · {new Date(v.created_at).toLocaleDateString()}</div>
                   <video className="result-video" src={v.url} controls playsInline preload="metadata" />
                   <div className="lib-actions" style={{ marginTop: 12 }}>
                     <a className="btn btn-primary btn-sm" href={v.url} download={`${slugify(v.title)}.${(v.storage_path.split(".").pop() || "mp4")}`} target="_blank" rel="noreferrer">⬇ Download</a>

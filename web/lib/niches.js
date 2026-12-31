@@ -3,7 +3,7 @@ export const NICHES = {
                   ideas: ["How index funds work for beginners", "Why inflation quietly eats your savings", "Emergency fund or invest first?", "How compound interest beats salary hikes"] },
   technology:   { label: "Technology",   emoji: "⚙", palette: [14, 54, 62],  accent: "#3EC6B8", voice: "en-US-ChristopherNeural",
                   ideas: ["What happens when you send a WhatsApp message", "How GPS works without internet", "Why your phone slows down over time"] },
-  science:      { label: "Science",      emoji: "◉", palette: [22, 62, 44],  accent: "#8BD450", voice: "en-US-JennyNeural",
+  science:      { label: "Science",      emoji: "◉", palette: [22, 62, 44],  accent: "#8BD450", voice: "en-US-AvaNeural",
                   ideas: ["Why is the sky blue and sunsets red?", "What your brain does at 3 a.m. while you sleep", "How vaccines train your immune system"] },
   history:      { label: "History",      emoji: "⬢", palette: [64, 40, 20],  accent: "#E8A15C", voice: "en-GB-SoniaNeural",
                   ideas: ["The day the printing press changed reading", "Why Roman roads still shape Europe today"] },
@@ -12,18 +12,21 @@ export const NICHES = {
 };
 
 export const VOICES = {
+  "en-US-AndrewNeural": "Andrew · Documentary narrator · Male ★ most natural",
   "en-IN-NeerjaNeural": "Neerja · Indian English · Female",
   "en-IN-PrabhatNeural": "Prabhat · Indian English · Male",
+  "en-US-AvaNeural": "Ava · US English · Female",
   "en-US-JennyNeural": "Jenny · US English · Female",
   "en-US-ChristopherNeural": "Christopher · US English · Male",
   "en-GB-SoniaNeural": "Sonia · British · Female",
   "en-GB-RyanNeural": "Ryan · British · Male",
+  "en-GB-LibbyNeural": "Libby · British · Female",
 };
 
 export const LANGUAGES = {
   en: {
     label: "English",
-    sample: "Hello! I will narrate your video in this voice. Listen and pick the one you like.",
+    sample: "Hello, and welcome back. In this video, I'll walk you through this step by step — no jargon, just the ideas that actually matter.",
     voices: VOICES,
   },
   hi: {
@@ -44,8 +47,8 @@ export const LANGUAGES = {
 };
 
 export const QUALITY = {
-  hd:   { label: "HD 720p", long: [1280, 720],  shorts: [720, 1280] },
-  fast: { label: "Fast 480p", long: [854, 480], shorts: [540, 960] },
+  hd:   { label: "HD 720p",   long: [1280, 720],  epic: [1280, 720],  shorts: [720, 1280] },
+  fast: { label: "Fast 480p", long: [854, 480],   epic: [854, 480],   shorts: [540, 960] },
 };
 
 export function paletteCss(p) { return `rgb(${p[0]},${p[1]},${p[2]})`; }

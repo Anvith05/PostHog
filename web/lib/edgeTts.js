@@ -60,7 +60,11 @@ async function synthOnce(text, voice, timeoutMs) {
   const gec = await secMsGec();
   const url = `${SYNTH_URL}&ConnectionId=${uuidHex()}&Sec-MS-GEC=${gec}&Sec-MS-GEC-Version=${GEC_VERSION}`;
   const locale = voice.split("-").slice(0, 2).join("-") || "en-US";
-  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${locale}'><voice name='${voice}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${xmlEscape(text)}</prosody></voice></speak>`;
+  // Sentence pauses + emoji stripping make neural voices sound human.
+  const cleanText = text.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, "").replace(/\s+/g, " ").trim();
+  const sentences = cleanText.split(/(?<=[.!?।])\s+/).filter(Boolean);
+  const inner = (sentences.length ? sentences : [cleanText]).map(xmlEscape).join("<break time='300ms'/>");
+  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${locale}'><voice name='${voice}'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>${inner}</prosody></voice></speak>`;
   const configBody = JSON.stringify({
     context: { synthesis: { audio: { metadataoptions: { sentenceBoundaryEnabled: "false", wordBoundaryEnabled: "false" }, outputFormat: "audio-24khz-48kbitrate-mono-mp3" } } },
   });

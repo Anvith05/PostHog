@@ -188,10 +188,10 @@ async function mapPool(items, limit, fn) {
 }
 
 export async function renderVideo({ scenes, voice, size, palette, accent, onStage }) {
-  // 1) Voices first (once), fetched 3-at-a-time, with per-scene errors
+  // 1) Voices first (once), fetched 4-at-a-time, with per-scene errors
   const engines = new Set();
   let completed = 0;
-  const sungAll = await mapPool(scenes, 3, async (sc, i) => {
+  const sungAll = await mapPool(scenes, 4, async (sc, i) => {
     onStage?.("voice", `Voiceover scene ${i + 1}/${scenes.length}…`, 0.03 + (completed / scenes.length) * 0.17);
     try {
       const sung = await synthesizeSpeech(sc.text, voice);
