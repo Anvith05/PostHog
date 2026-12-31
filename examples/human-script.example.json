@@ -1,0 +1,52 @@
+{
+  "topic": "How index funds work for beginners",
+  "niche": "finance",
+  "provider": "user-file",
+  "title_candidates": [
+    "How Index Funds Work (Beginner Friendly)",
+    "One Fund, 500 Companies: Index Funds Explained"
+  ],
+  "description_draft": "An index fund is the closest thing investing has to a cheat code — and the reason is boring in the best way. In this video: what you actually own, why fees decide more than stock picks, and the one mistake beginners make.",
+  "sources": [
+    "https://www.investopedia.com/terms/i/indexfund.asp",
+    "https://www.bogleheads.org/wiki/Index_funds"
+  ],
+  "scenes": [
+    {
+      "text": "Most beginners think investing means picking the perfect stock. What if owning basically every big company at once was simpler, cheaper, and historically hard to beat?",
+      "on_screen_text": "Skip picking stocks?",
+      "visual_query": "stock market chart rising",
+      "chapter": "The hook"
+    },
+    {
+      "text": "An index fund is a basket. Instead of one company, you buy tiny slices of hundreds at the same time. If the whole market grows, your basket grows with it.",
+      "on_screen_text": "One basket, hundreds of companies",
+      "visual_query": "diversified investment portfolio",
+      "chapter": "What you actually own"
+    },
+    {
+      "text": "Here is the quiet trick: because nobody is paid to pick winners, fees are tiny — often a tenth of a percent a year. And fees compound against you exactly like returns compound for you.",
+      "on_screen_text": "Fees compound too",
+      "visual_query": "calculator budgeting money",
+      "chapter": "Why fees decide everything"
+    },
+    {
+      "text": "One company in your basket can fail and your fund barely notices. One company can explode and you were there for all of it. You traded home runs for not striking out.",
+      "on_screen_text": "No single-company risk",
+      "visual_query": "balance scale",
+      "chapter": ""
+    },
+    {
+      "text": "The beginner mistake is checking it daily and tinkering. Index funds reward the one behaviour nobody enjoys: leaving them alone for years.",
+      "on_screen_text": "The hard part is patience",
+      "visual_query": "hourglass time passing",
+      "chapter": "The catch"
+    },
+    {
+      "text": "So the one-sentence version: own the market, pay almost nothing, and let time do the heavy lifting. Subscribe — one money idea, properly explained, every week.",
+      "on_screen_text": "Own the market. Pay ~nothing.",
+      "visual_query": "piggy bank growth plant",
+      "chapter": ""
+    }
+  ]
+}

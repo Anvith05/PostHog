@@ -1,0 +1,8 @@
+# Optional offline human-like voices (install ONE, on your own machine — models download once)
+# Kokoro-82M (very human, ~82M params):  pip install kokoro soundfile   -> github.com/hexgrad/kokoro
+# Piper (fast, fully offline CPU):      pip install piper-tts          -> github.com/rhasspy/piper
+kokoro>=0.9
+soundfile>=0.12
+piper-tts>=1.2
+# faster-whisper: word-accurate captions from the voiceover (github.com/SYSTRAN/faster-whisper)
+faster-whisper>=1.0

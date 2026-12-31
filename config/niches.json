@@ -1,0 +1,88 @@
+{
+  "finance": {
+    "label": "Finance, explained simply",
+    "audience": "beginners who want to understand money without jargon",
+    "tone": "calm, clear, example-driven. Use everyday numbers (₹, $, percentages) and one concrete example per idea.",
+    "category_id": "27",
+    "disclaimer_required": true,
+    "disclaimer": "Educational content only — not financial advice. Investing involves risk; do your own research and consider a licensed advisor.",
+    "voice": "en-IN-NeerjaNeural",
+    "palette": [18, 38, 72],
+    "example_topics": [
+      "How index funds actually make money for beginners",
+      "Inflation explained: why cash under the mattress loses value",
+      "Emergency fund vs investing first: what to do in what order",
+      "How compound interest quietly beats salary increases"
+    ]
+  },
+  "technology": {
+    "label": "Technology, demystified",
+    "audience": "curious non-engineers and junior developers",
+    "tone": "conversational and concrete. Explain the analogy first, then the mechanism, then why it matters.",
+    "category_id": "28",
+    "disclaimer_required": false,
+    "voice": "en-US-ChristopherNeural",
+    "palette": [16, 52, 66],
+    "example_topics": [
+      "How does GPS know where you are without internet",
+      "What really happens when you send a WhatsApp message",
+      "Why do phones slow down over time — and what actually fixes it",
+      "HowRecommendation algorithms decide what you watch next"
+    ]
+  },
+  "history": {
+    "label": "History stories",
+    "audience": "story lovers who like true events told well",
+    "tone": "narrative, vivid, sourced. Dates and places matter; no invented quotes presented as real.",
+    "category_id": "27",
+    "disclaimer_required": false,
+    "voice": "en-GB-SoniaNeural",
+    "palette": [64, 38, 20],
+    "example_topics": [
+      "The day the printing press changed who got to read",
+      "Why the Roman road network still shapes Europe today",
+      "The forgotten inventor behind the first computer program"
+    ]
+  },
+  "science": {
+    "label": "Science in everyday life",
+    "audience": "general viewers who want the 'why' behind ordinary things",
+    "tone": "wonder-first, then mechanism, then a takeaway you can test at home.",
+    "category_id": "28",
+    "disclaimer_required": false,
+    "voice": "en-US-JennyNeural",
+    "palette": [24, 64, 48],
+    "example_topics": [
+      "Why does the sky look blue — and sunsets red",
+      "Sleep explained: what your brain does at 3 a.m.",
+      "How vaccines train your immune system, step by step"
+    ]
+  },
+  "productivity": {
+    "label": "Productivity & learning",
+    "audience": "students and knowledge workers",
+    "tone": "practical, no hustle-bro hype. Every tactic gets a when-to-use and a trade-off.",
+    "category_id": "26",
+    "disclaimer_required": false,
+    "voice": "en-IN-PrabhatNeural",
+    "palette": [52, 32, 72],
+    "example_topics": [
+      "The two-hour rule for actually finishing hard tasks",
+      "Why rereading notes fails — and retrieval practice works",
+      "How to plan a week in 20 minutes without over-planning"
+    ]
+  },
+  "explainer": {
+    "label": "General explainer",
+    "audience": "broad YouTube audience",
+    "tone": "curious, fast-paced, generous with examples. Hook hard, explain simply, end with a useful takeaway.",
+    "category_id": "27",
+    "disclaimer_required": false,
+    "voice": "en-US-ChristopherNeural",
+    "palette": [30, 30, 58],
+    "example_topics": [
+      "How long-form videos are edited to hold your attention",
+      "What happens inside a bank when you deposit cash"
+    ]
+  }
+}

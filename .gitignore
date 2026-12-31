@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+output/
+secrets/
+assets/music/*.mp3
+assets/fonts/*.ttf
+!assets/fonts/.gitkeep
+!assets/music/.gitkeep
+*.mp4
+!tests/fixtures/*.mp4
+node_modules/
+.pytest_cache/
+dist/
+build/
+*.egg-info/

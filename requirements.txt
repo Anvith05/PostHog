@@ -1,0 +1,4 @@
+# Core — 100% free, no API key needed to render a video
+Pillow>=10.0
+imageio-ffmpeg>=0.5   # bundles a static ffmpeg binary via PyPI (no system ffmpeg needed)
+edge-tts>=7.0          # free neural human-like voices (Microsoft Edge TTS, no key) — github.com/rany2/edge-tts

@@ -1,0 +1,5 @@
+# Optional — only needed for the actual YouTube Data API v3 upload (docs/YOUTUBE_API_SETUP.md)
+-r requirements.txt
+google-api-python-client>=2.100
+google-auth-httplib2>=0.2
+google-auth-oauthlib>=1.2
