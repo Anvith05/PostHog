@@ -106,7 +106,8 @@ def week_minutes(fp):
     for ch in pd.read_csv(fp, usecols=["timestamp", "bid"], compression="gzip",
                           chunksize=2_500_000):
         ts = pd.to_datetime(ch["timestamp"], format="%Y-%m-%d %H:%M:%S.%f", utc=True)
-        m = (ts.astype("int64") // 60_000_000_000).astype("int64")
+        # epoch MINUTES, resolution-independent (pandas 3 may parse [us]/[ms], not [ns])
+        m = ((ts - pd.Timestamp(0, tz="UTC")) // pd.Timedelta(minutes=1)).astype("int64")
         parts.append(ch["bid"].groupby(m).agg(["first", "max", "min", "last"]))
     g = pd.concat(parts).groupby(level=0).agg(
         {"first": "first", "max": "max", "min": "min", "last": "last"})
@@ -119,6 +120,8 @@ def bucket_days(minutes):
     out = {}
     for emin, ohlc in minutes.items():
         d = datetime.fromtimestamp(emin * 60, NY)
+        if d.year < 2024:
+            continue                    # collapsed/broken buckets would land in 1970
         key = d.date().isoformat()
         out.setdefault(key, []).append([d.hour * 60 + d.minute] + ohlc)
     for v in out.values():
@@ -269,6 +272,11 @@ def run():
         d += timedelta(days=1)
 
     build_m1_cache(days)
+    usable = sum(1 for d in days if m1_day(d))
+    log(f"tick-derived days usable: {usable}/{len(days)}")
+    if usable < len(days) * 0.5:
+        print("::error::tick dataset produced too few usable days — refusing to journal on fallback data", flush=True)
+        sys.exit(3)
     partial = False
     for i, day in enumerate(days):
         if time.time() - T0 > 2700:            # hard runtime guard (~45 min)
@@ -276,6 +284,8 @@ def run():
             partial = True
             break
         cs_all = source_day(day)
+        if cs_all and m1_day(day):
+            stats["tickdays"] = stats.get("tickdays", 0) + 1
         cs_eval = [c for c in cs_all if 570 <= c["minute"] <= 960] if cs_all else []
         if len(cs_eval) < 380 or cs_eval[0]["minute"] > 572:
             stats["nodata"] += 1
@@ -318,8 +328,9 @@ def run():
     meta = {
         "generated": datetime.now(NY).isoformat(timespec="seconds"),
         "source": "REAL spot XAU/USD 1-minute bid candles aggregated from Dukascopy tick "
-                  "quotes (Touhid-HZ/xauusd-tick-data-2025 & -2026, MIT license); token-gold "
-                  "kline fallbacks if a week was missing",
+                  "quotes (Touhid-HZ/xauusd-tick-data-2025 & -2026, MIT license); "
+                  f"this run: Dukascopy ticks on {stats.get('tickdays', 0)} days, "
+                  f"token-gold fallback on {stats['vision'] + stats['coinbase'] + stats['binanus']} days",
         "engine": "engine/strategy.py evaluate() — unmodified ORB rules, equity compounded like monitor.py",
         "baseEquity": 5000,
         "window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
@@ -355,6 +366,12 @@ def sanity_check(trades):
         "2026-04-07": ("SELL", 8.65), "2026-05-06": ("BUY", 5.8),
     }
     jmap = {t["day"]: t for t in trades}
+    rec = jmap.get("2025-10-17")
+    if not rec or rec["side"] != "SELL" or abs(rec["entry"] - 4336.58) > 0.5:
+        print(f"::error::instrument identity check FAILED — 2025-10-17 trade {rec} does not match the "
+              f"raw-tick-verified SELL 4336.58 (data is not Dukascopy spot XAU/USD)", flush=True)
+        return False
+    log(f"instrument identity: 2025-10-17 = SELL {rec['entry']} R {rec['r']} — matches raw ticks (4314.35 open)", flush=True)
     hit = side_ok = 0
     for day, (side, r) in known.items():
         t = jmap.get(day)
