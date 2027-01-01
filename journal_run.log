@@ -1,1 +1,32 @@
-python3: can't open file '/home/runner/work/PostHog/PostHog/journal/run_journal.py': [Errno 2] No such file or directory
+  !! dukascopy failed 2025-01-13: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-01-14: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-01-15: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-01-16: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-01-20: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-01-21: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-01-28: URLError <urlopen error [Errno 104] Connection reset by peer>
+  !! dukascopy failed 2025-01-31: URLError <urlopen error [Errno 104] Connection reset by peer>
+  !! dukascopy failed 2025-02-03: URLError <urlopen error timed out>
+  !! dukascopy failed 2025-02-06: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-02-07: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-02-10: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-02-11: TimeoutError The read operation timed out
+  !! dukascopy failed 2025-02-17: URLError <urlopen error timed out>
+  !! dukascopy failed 2025-02-19: URLError <urlopen error timed out>
+  !! dukascopy failed 2025-02-25: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-02-27: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-03-03: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-03-04: TimeoutError The read operation timed out
+  … 50/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 50, 'nodata': 0, 'badpx': 0}
+  !! dukascopy failed 2025-03-18: URLError <urlopen error timed out>
+  !! dukascopy failed 2025-03-21: URLError <urlopen error timed out>
+  !! dukascopy failed 2025-03-24: TimeoutError The read operation timed out
+  !! dukascopy failed 2025-03-25: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-03-26: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-03-28: TimeoutError The read operation timed out
+  !! dukascopy failed 2025-03-31: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-04-01: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-04-02: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-04-04: HTTPError HTTP Error 503: Service Unavailable
+  !! dukascopy failed 2025-04-08: URLError <urlopen error timed out>
+  !! dukascopy failed 2025-04-09: URLError <urlopen error timed out>
