@@ -17,7 +17,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Regenerate backtest journal (unmodified engine over real minute data)
-        run: python3 journal/run_journal.py 2>&1 | tee journal_run.log
+        shell: bash
+        run: python3 gold-trader/journal/run_journal.py 2>&1 | tee journal_run.log
 
       - name: Commit journal output
         run: |

@@ -17,7 +17,7 @@ Outputs (gold-trader/vercel-app/js/journal/):
   day-<date>.js — DAY: that session's candles (fetched on demand, per trade)
 
 Nothing is invented: a trade row exists only because evaluate() returned
-state=TRADED on real candles. Run:  python3 journal/run_journal.py
+state=TRADED on real candles. Run:  python3 gold-trader/journal/run_journal.py
 """
 import json
 import lzma
