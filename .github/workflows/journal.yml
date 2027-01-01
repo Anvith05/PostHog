@@ -1,0 +1,47 @@
+name: Journal
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["gold-trader/journal/**", ".github/workflows/journal.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: journal
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pandas (tick aggregation)
+        run: pip install pandas --quiet
+
+      - name: Regenerate backtest journal (unmodified engine over real XAU/USD ticks)
+        shell: bash
+        run: python3 gold-trader/journal/run_journal.py 2>&1 | tee journal_run.log
+
+      - name: Commit journal output
+        run: |
+          git config user.name "journal-bot"
+          git config user.email "journal-bot@users.noreply.github.com"
+          git add gold-trader/vercel-app/js/journal
+          if git diff --cached --quiet; then
+            echo "::notice::no journal changes"
+            exit 0
+          fi
+          git commit -m "journal: regenerate backtest trade journal (engine over real minute data)"
+          if ! git push 2> /tmp/push-err.txt; then
+            echo "::error::git push failed: $(tail -c 900 /tmp/push-err.txt | tr '\n' ' | ')"
+            exit 1
+          fi
+
+      - name: Commit run log
+        if: always()
+        run: |
+          git config user.name "journal-bot"
+          git config user.email "journal-bot@users.noreply.github.com"
+          git add journal_run.log
+          git diff --cached --quiet || { git commit -m "journal: run log"; git push; }

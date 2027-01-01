@@ -374,3 +374,13 @@ footer { border-top: 1px solid var(--line); padding: 15px 22px 24px; display: fl
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------- journal: tabs + trade chart modal ---------------------- */
+.src-tabs { display: flex; align-items: center; gap: 14px; margin: 2px 0 14px; flex-wrap: wrap; }
+.src-note { font: 550 12px var(--mono); color: var(--muted); margin-bottom: 12px; }
+.src-note b { color: var(--gold); }
+.modal-card.modal-wide { width: min(1040px, calc(100vw - 28px)); }
+.m-chart { position: relative; height: 380px; margin: 6px 0 14px; background: rgba(9, 12, 20, .55); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.m-chart .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.modal-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .modal-card.modal-wide .modal-grid { grid-template-columns: 1fr 1fr; } .m-chart { height: 280px; } }
