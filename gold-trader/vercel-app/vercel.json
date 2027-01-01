@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/state",
+      "destination": "https://zvuxhjjmrqwiofenblzp.supabase.co/functions/v1/gold-orb-tick?action=state&secret=9f63f53da507fc1447772c7ae34a6a49"
+    },
+    {
+      "source": "/api/tick",
+      "destination": "https://zvuxhjjmrqwiofenblzp.supabase.co/functions/v1/gold-orb-tick?action=tick&secret=9f63f53da507fc1447772c7ae34a6a49"
+    },
+    {
+      "source": "/api/trades",
+      "destination": "https://zvuxhjjmrqwiofenblzp.supabase.co/functions/v1/gold-orb-tick?action=trades&secret=9f63f53da507fc1447772c7ae34a6a49"
+    },
+    {
+      "source": "/api/candles",
+      "destination": "https://zvuxhjjmrqwiofenblzp.supabase.co/functions/v1/gold-orb-tick?action=candles&secret=9f63f53da507fc1447772c7ae34a6a49"
+    }
+  ]
+}
