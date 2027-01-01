@@ -76,7 +76,8 @@ def fetch_week(y, w):
                 for ch in pd.read_csv(gz, usecols=["timestamp", "bid"], compression="gzip",
                                       chunksize=2_500_000):
                     ts = pd.to_datetime(ch["timestamp"], format="%Y-%m-%d %H:%M:%S.%f", utc=True)
-                    m = (ts.astype("int64") // 60_000_000_000).astype("int64")
+                    # epoch MINUTES, resolution-independent (pandas 3 may parse as [us] not [ns])
+                    m = ((ts - pd.Timestamp(0, tz="UTC")) // pd.Timedelta(minutes=1)).astype("int64")
                     parts.append(ch["bid"].groupby(m).agg(["first", "max", "min", "last"]))
                 g = pd.concat(parts).groupby(level=0).agg(
                     {"first": "first", "max": "max", "min": "min", "last": "last"})
@@ -421,12 +422,12 @@ def main():
     for x, sp in ((10, 0.45), (6, 0.45), (4, 0.45), (3, 0.45), (3, 0.80)):
         r = bt_asian_orb(asian, min_range_x=x, spread=sp)
         orb_runs.append({**r, "stats": stats_of(r["trades"])})
-        log(f"ORB {x}x/${sp}: {r['stats']}")
+        log(f"ORB {x}x/${sp}: {orb_runs[-1]['stats']}")
     ob_runs = []
     for sp in (0.45, 0.80):
         r = bt_asian_ob(asian, spread=sp)
         ob_runs.append({**r, "stats": stats_of(r["trades"])})
-        log(f"OB ${sp}: {r['stats']}")
+        log(f"OB ${sp}: {ob_runs[-1]['stats']}")
 
     with open(os.path.join(OUTD, "orb.json"), "w") as f:
         json.dump([{**e, "trades": []} for e in orb_runs], f, indent=1)
