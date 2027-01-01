@@ -132,3 +132,26 @@ HistData, Dukascopy tick archives, and the `Darthh/Nasdaq-QQQ-Options-Data`-styl
 **Paper execution only.** The monitor simulates fills with the same conservative assumptions as the
 backtest (stop-first, spread charged once). Connect a real TradeifyFX account only after 50–100
 paper signals match expectations, and expect live results below backtest. Research summary — not investment advice.
+
+## 7. Deployed (Supabase engine + Vercel dashboard)
+
+The app runs 24/7 without any server of your own:
+
+- **Engine** — Supabase Edge Function `gold-orb-tick` (source: `supabase/functions/gold-orb-tick/index.ts`)
+  in project `kindbridge` (`zvuxhjjmrqwiofenblzp.supabase.co`). It is the exact `confirm_cont`
+  engine (range 09:30 NY · confirm window 09:31–09:59 · 1:3 RR · 30-min order life · stop-first ·
+  flat 16:00 NY), fetching live Binance **PAXG/USDT** 1-min candles, persisting
+  `gt_config / gt_state / gt_events / gt_trades`, and pushing Telegram alerts.
+- **Scheduler** — `pg_cron` fires `pg_net.http_get(.../gold-orb-tick?action=tick&secret=…)`
+  **every 60 s**, so signals fire with the dashboard closed.
+- **Dashboard** — Vercel project **`gold-orb-monitor`** → https://gold-orb-monitor.vercel.app
+  (static files in `vercel-app/`; `/api/*` is a server-side rewrite to the edge function, so no
+  Supabase keys are stored on Vercel). Every push to this branch auto-redeploys it.
+  Note: Vercel **Deployment Protection** is on — open the site while logged in to your Vercel
+  account, or turn it off in Settings → Deployment Protection for public access.
+
+**To finish setup (owner, one-time):** set the two Telegram edge secrets
+(`GOLD_TELEGRAM_TOKEN`, `GOLD_TELEGRAM_CHAT_ID`) in Supabase → Edge Functions → Secrets; the
+function picks them up on the next tick with no redeploy. Config edits (spread, risk, equity)
+go through `gt_config` (Supabase SQL editor) — defaults: equity 5000, risk 1%, spread 0.45,
+commission 0.06/oz, leverage 15.

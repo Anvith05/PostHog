@@ -1,0 +1,602 @@
+{
+  "orb": {
+    "window": [
+      "2025-01-02",
+      "2026-05-15"
+    ],
+    "buy_hold": {
+      "total_pct": 70.8,
+      "cagr_pct": 46.54,
+      "max_dd_pct": -18.5
+    },
+    "2R_nofilter": {
+      "trades": 353,
+      "win_rate": 38.2,
+      "avg_net_R": -0.079,
+      "avg_mid_R": 0.1473,
+      "total_net_R": -27.9,
+      "total_mid_R": 52.0,
+      "profit_factor": 1.11,
+      "stop_pct": 53.3,
+      "target_pct": 38.2,
+      "time_pct": 0.0,
+      "bothbreak_n": 30,
+      "avg_spread": 0.513,
+      "final_equity": 8804.0,
+      "cagr_pct": -8.31,
+      "max_dd_pct": -22.7,
+      "sharpe_daily": -0.74,
+      "risk_breach_n": 0,
+      "max_margin_use": 89.8
+    },
+    "2R_f10": {
+      "trades": 92,
+      "win_rate": 42.4,
+      "avg_net_R": 0.1956,
+      "avg_mid_R": 0.2717,
+      "total_net_R": 18.0,
+      "total_mid_R": 25.0,
+      "profit_factor": 1.29,
+      "stop_pct": 54.3,
+      "target_pct": 42.4,
+      "time_pct": 0.0,
+      "bothbreak_n": 3,
+      "avg_spread": 0.506,
+      "final_equity": 10893.0,
+      "cagr_pct": 6.66,
+      "max_dd_pct": -3.6,
+      "sharpe_daily": 1.18,
+      "risk_breach_n": 0,
+      "max_margin_use": 33.7
+    },
+    "2R_f20": {
+      "trades": 22,
+      "win_rate": 40.9,
+      "avg_net_R": 0.1869,
+      "avg_mid_R": 0.2273,
+      "total_net_R": 4.1,
+      "total_mid_R": 5.0,
+      "profit_factor": 1.23,
+      "stop_pct": 54.5,
+      "target_pct": 40.9,
+      "time_pct": 0.0,
+      "bothbreak_n": 1,
+      "avg_spread": 0.5,
+      "final_equity": 10200.0,
+      "cagr_pct": 1.8,
+      "max_dd_pct": -1.8,
+      "sharpe_daily": 0.7,
+      "risk_breach_n": 0,
+      "max_margin_use": 15.7
+    },
+    "3R_nofilter": {
+      "trades": 353,
+      "win_rate": 29.2,
+      "avg_net_R": -0.0592,
+      "avg_mid_R": 0.1671,
+      "total_net_R": -20.9,
+      "total_mid_R": 59.0,
+      "profit_factor": 1.14,
+      "stop_pct": 62.3,
+      "target_pct": 29.2,
+      "time_pct": 0.0,
+      "bothbreak_n": 30,
+      "avg_spread": 0.513,
+      "final_equity": 9063.0,
+      "cagr_pct": -6.4,
+      "max_dd_pct": -23.4,
+      "sharpe_daily": -0.42,
+      "risk_breach_n": 0,
+      "max_margin_use": 90.0
+    },
+    "3R_f10": {
+      "trades": 92,
+      "win_rate": 34.8,
+      "avg_net_R": 0.3151,
+      "avg_mid_R": 0.3913,
+      "total_net_R": 29.0,
+      "total_mid_R": 36.0,
+      "profit_factor": 1.45,
+      "stop_pct": 62.0,
+      "target_pct": 34.8,
+      "time_pct": 0.0,
+      "bothbreak_n": 3,
+      "avg_spread": 0.506,
+      "final_equity": 11375.0,
+      "cagr_pct": 10.01,
+      "max_dd_pct": -3.4,
+      "sharpe_daily": 1.36,
+      "risk_breach_n": 0,
+      "max_margin_use": 32.1
+    },
+    "1R_nofilter": {
+      "trades": 353,
+      "win_rate": 54.7,
+      "avg_net_R": -0.1328,
+      "avg_mid_R": 0.0935,
+      "total_net_R": -46.9,
+      "total_mid_R": 33.0,
+      "profit_factor": 0.96,
+      "stop_pct": 36.8,
+      "target_pct": 54.7,
+      "time_pct": 0.0,
+      "bothbreak_n": 30,
+      "avg_spread": 0.513,
+      "final_equity": 8093.0,
+      "cagr_pct": -13.67,
+      "max_dd_pct": -23.5,
+      "sharpe_daily": -1.91,
+      "risk_breach_n": 0,
+      "max_margin_use": 89.9
+    },
+    "1R_f10": {
+      "trades": 92,
+      "win_rate": 58.7,
+      "avg_net_R": 0.0977,
+      "avg_mid_R": 0.1739,
+      "total_net_R": 9.0,
+      "total_mid_R": 16.0,
+      "profit_factor": 1.16,
+      "stop_pct": 38.0,
+      "target_pct": 58.7,
+      "time_pct": 0.0,
+      "bothbreak_n": 3,
+      "avg_spread": 0.506,
+      "final_equity": 10469.0,
+      "cagr_pct": 3.68,
+      "max_dd_pct": -3.8,
+      "sharpe_daily": 1.0,
+      "risk_breach_n": 0,
+      "max_margin_use": 33.4
+    },
+    "2R_f10_spread_0.3": {
+      "trades": 184,
+      "win_rate": 41.8,
+      "avg_net_R": 0.1846,
+      "total_net_R": 34.0,
+      "profit_factor": 1.33
+    },
+    "2R_f10_spread_0.45": {
+      "trades": 111,
+      "win_rate": 45.0,
+      "avg_net_R": 0.2762,
+      "total_net_R": 30.7,
+      "profit_factor": 1.39
+    },
+    "2R_f10_spread_0.6": {
+      "trades": 65,
+      "win_rate": 41.5,
+      "avg_net_R": 0.1706,
+      "total_net_R": 11.1,
+      "profit_factor": 1.26
+    },
+    "2R_f10_spread_0.8": {
+      "trades": 35,
+      "win_rate": 42.9,
+      "avg_net_R": 0.2106,
+      "total_net_R": 7.4,
+      "profit_factor": 1.27
+    },
+    "coinflip_2R_f10": {
+      "runs": 100,
+      "avg_total_net_R": -40.9,
+      "p90": -30.0,
+      "p10": -54.0
+    },
+    "randomminute_2R_nofilter": {
+      "runs": 30,
+      "avg_total_net_R": -161.1,
+      "p90": -127.6,
+      "p10": -184.7,
+      "avg_total_mid_R": 21.6
+    },
+    "randomminute_2R_f10": {
+      "runs": 30,
+      "avg_total_net_R": -3.8,
+      "p90": 2.7,
+      "p10": -10.8
+    },
+    "orb_range_stats": {
+      "n": 353,
+      "median": 3.08,
+      "p25": 1.93,
+      "p75": 5.18,
+      "median_last12m": 3.95
+    }
+  },
+  "swing": {
+    "buy_hold": {
+      "label": "buy_hold",
+      "final": 118155.0,
+      "total_pct": 1081.5,
+      "cagr_pct": 11.92,
+      "max_dd_pct": -44.6,
+      "sharpe": 0.72,
+      "years": 21.92
+    },
+    "mom3m": {
+      "label": "mom3m",
+      "final": 28635.0,
+      "total_pct": 186.4,
+      "cagr_pct": 4.92,
+      "max_dd_pct": -45.4,
+      "sharpe": 0.41,
+      "years": 21.92,
+      "switches": 72,
+      "costs_paid": 37.0,
+      "swap_paid": 816.0,
+      "exposure_pct": 61.1
+    },
+    "mom6m": {
+      "label": "mom6m",
+      "final": 46822.0,
+      "total_pct": 368.2,
+      "cagr_pct": 7.3,
+      "max_dd_pct": -32.7,
+      "sharpe": 0.55,
+      "years": 21.92,
+      "switches": 41,
+      "costs_paid": 21.0,
+      "swap_paid": 926.0,
+      "exposure_pct": 68.9
+    },
+    "mom12m": {
+      "label": "mom12m",
+      "final": 42461.0,
+      "total_pct": 324.6,
+      "cagr_pct": 6.82,
+      "max_dd_pct": -41.1,
+      "sharpe": 0.5,
+      "years": 21.92,
+      "switches": 31,
+      "costs_paid": 16.0,
+      "swap_paid": 918.0,
+      "exposure_pct": 68.2
+    },
+    "mom12m_swapx05": {
+      "label": "mom12m_swapx05",
+      "final": 55973.0,
+      "total_pct": 459.7,
+      "cagr_pct": 8.18,
+      "max_dd_pct": -36.6,
+      "sharpe": 0.58,
+      "years": 21.92,
+      "switches": 31,
+      "costs_paid": 16.0,
+      "swap_paid": 459.0,
+      "exposure_pct": 68.2
+    },
+    "mom12m_swapx15": {
+      "label": "mom12m_swapx15",
+      "final": 32210.0,
+      "total_pct": 222.1,
+      "cagr_pct": 5.48,
+      "max_dd_pct": -46.3,
+      "sharpe": 0.42,
+      "years": 21.92,
+      "switches": 31,
+      "costs_paid": 16.0,
+      "swap_paid": 1377.0,
+      "exposure_pct": 68.2
+    },
+    "pull2R": {
+      "label": "pull2R",
+      "final": 11032.0,
+      "total_pct": 10.3,
+      "cagr_pct": 0.47,
+      "max_dd_pct": -8.9,
+      "sharpe": 0.15,
+      "years": 21.09,
+      "exposure_pct": 32.4,
+      "trades": 138,
+      "win_rate": 40.6,
+      "avg_net_R": 0.089,
+      "avg_mid_R": 0.217,
+      "total_net_R": 12.2,
+      "pf": 1.12,
+      "median_hold_nights": 10,
+      "minlot_breach_n": 6,
+      "yearly_net_R": {
+        "2005": [
+          -0.5,
+          8
+        ],
+        "2006": [
+          0.9,
+          7
+        ],
+        "2007": [
+          -1.02,
+          11
+        ],
+        "2008": [
+          -0.68,
+          6
+        ],
+        "2009": [
+          -2.74,
+          14
+        ],
+        "2010": [
+          5.24,
+          12
+        ],
+        "2011": [
+          2.28,
+          9
+        ],
+        "2012": [
+          -4.31,
+          4
+        ],
+        "2016": [
+          -0.68,
+          6
+        ],
+        "2017": [
+          -3.83,
+          9
+        ],
+        "2018": [
+          1.28,
+          4
+        ],
+        "2019": [
+          3.68,
+          10
+        ],
+        "2020": [
+          1.44,
+          4
+        ],
+        "2021": [
+          -1.24,
+          4
+        ],
+        "2022": [
+          1.56,
+          4
+        ],
+        "2023": [
+          -0.37,
+          8
+        ],
+        "2024": [
+          2.66,
+          10
+        ],
+        "2025": [
+          7.76,
+          6
+        ],
+        "2026": [
+          0.81,
+          2
+        ]
+      },
+      "netR_2005-14": -0.8,
+      "netR_2015-23": 1.8,
+      "netR_2024-26": 11.2
+    },
+    "pull3R": {
+      "label": "pull3R",
+      "final": 11909.0,
+      "total_pct": 19.1,
+      "cagr_pct": 0.83,
+      "max_dd_pct": -9.5,
+      "sharpe": 0.23,
+      "years": 21.09,
+      "exposure_pct": 42.6,
+      "trades": 104,
+      "win_rate": 35.6,
+      "avg_net_R": 0.224,
+      "avg_mid_R": 0.423,
+      "total_net_R": 23.3,
+      "pf": 1.25,
+      "median_hold_nights": 14,
+      "minlot_breach_n": 3,
+      "yearly_net_R": {
+        "2005": [
+          2.4,
+          8
+        ],
+        "2006": [
+          0.78,
+          6
+        ],
+        "2007": [
+          1.89,
+          8
+        ],
+        "2008": [
+          1.22,
+          2
+        ],
+        "2009": [
+          1.16,
+          14
+        ],
+        "2010": [
+          1.25,
+          6
+        ],
+        "2011": [
+          3.99,
+          7
+        ],
+        "2012": [
+          -4.31,
+          4
+        ],
+        "2016": [
+          -0.75,
+          4
+        ],
+        "2017": [
+          -2.93,
+          6
+        ],
+        "2018": [
+          0.01,
+          3
+        ],
+        "2019": [
+          1.16,
+          6
+        ],
+        "2020": [
+          5.56,
+          5
+        ],
+        "2021": [
+          -4.27,
+          4
+        ],
+        "2022": [
+          -0.58,
+          4
+        ],
+        "2023": [
+          -1.59,
+          4
+        ],
+        "2024": [
+          7.13,
+          6
+        ],
+        "2025": [
+          9.68,
+          5
+        ],
+        "2026": [
+          1.55,
+          2
+        ]
+      },
+      "netR_2005-14": 8.4,
+      "netR_2015-23": -3.4,
+      "netR_2024-26": 18.4
+    },
+    "pull2R_emaexit": {
+      "label": "pull2R_emaexit",
+      "final": 12213.0,
+      "total_pct": 22.1,
+      "cagr_pct": 0.95,
+      "max_dd_pct": -6.5,
+      "sharpe": 0.31,
+      "years": 21.09,
+      "exposure_pct": 26.1,
+      "trades": 177,
+      "win_rate": 33.9,
+      "avg_net_R": 0.129,
+      "avg_mid_R": 0.224,
+      "total_net_R": 22.8,
+      "pf": 1.28,
+      "median_hold_nights": 7,
+      "minlot_breach_n": 5,
+      "yearly_net_R": {
+        "2005": [
+          0.24,
+          9
+        ],
+        "2006": [
+          1.26,
+          9
+        ],
+        "2007": [
+          1.0,
+          12
+        ],
+        "2008": [
+          0.81,
+          8
+        ],
+        "2009": [
+          -1.67,
+          16
+        ],
+        "2010": [
+          6.26,
+          13
+        ],
+        "2011": [
+          4.94,
+          11
+        ],
+        "2012": [
+          -3.91,
+          5
+        ],
+        "2016": [
+          0.28,
+          7
+        ],
+        "2017": [
+          -1.42,
+          9
+        ],
+        "2018": [
+          -0.65,
+          8
+        ],
+        "2019": [
+          2.71,
+          14
+        ],
+        "2020": [
+          1.15,
+          11
+        ],
+        "2021": [
+          -0.03,
+          4
+        ],
+        "2022": [
+          1.94,
+          4
+        ],
+        "2023": [
+          0.42,
+          9
+        ],
+        "2024": [
+          0.68,
+          16
+        ],
+        "2025": [
+          7.12,
+          10
+        ],
+        "2026": [
+          1.72,
+          2
+        ]
+      },
+      "netR_2005-14": 8.9,
+      "netR_2015-23": 4.4,
+      "netR_2024-26": 9.5
+    }
+  },
+  "orb_year": {
+    "3R_f10": {
+      "2025": [
+        2.3,
+        31
+      ],
+      "2026": [
+        26.7,
+        61
+      ]
+    },
+    "2R_f10": {
+      "2025": [
+        -0.7,
+        31
+      ],
+      "2026": [
+        18.7,
+        61
+      ]
+    }
+  }
+}

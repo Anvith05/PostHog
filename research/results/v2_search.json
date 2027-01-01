@@ -1,0 +1,113 @@
+{
+  "break_R100": {
+    "trades": 108,
+    "wr": 36.1,
+    "wr_is": 30.8,
+    "wr_oos": 39.1,
+    "n_is": 39,
+    "n_oos": 69,
+    "tot_netR": 39.9,
+    "avg_netR": 0.37,
+    "pf": 1.54,
+    "avg_R_usd": 7.99,
+    "reasons": {
+      "stop": 69,
+      "target": 39
+    },
+    "coinflip": {
+      "avg_wr": 25.8,
+      "avg_totR": -7.0,
+      "p10_totR": -23.7,
+      "p90_totR": 7.0
+    }
+  },
+  "break_R50": {
+    "trades": 61,
+    "wr": 45.9,
+    "wr_is": 41.7,
+    "wr_oos": 48.6,
+    "n_is": 24,
+    "n_oos": 37,
+    "tot_netR": 41.5,
+    "avg_netR": 0.68,
+    "pf": 1.89,
+    "avg_R_usd": 3.64,
+    "reasons": {
+      "stop": 33,
+      "target": 28
+    },
+    "coinflip": {
+      "avg_wr": 26.6,
+      "avg_totR": -6.8,
+      "p10_totR": -20.2,
+      "p90_totR": 8.6
+    }
+  },
+  "confirm_close": {
+    "trades": 91,
+    "wr": 28.6,
+    "wr_is": 21.2,
+    "wr_oos": 32.8,
+    "n_is": 33,
+    "n_oos": 58,
+    "tot_netR": 8.0,
+    "avg_netR": 0.088,
+    "pf": 1.25,
+    "avg_R_usd": 10.98,
+    "reasons": {
+      "stop": 63,
+      "target": 25,
+      "time": 3
+    },
+    "coinflip": {
+      "avg_wr": 24.4,
+      "avg_totR": -9.9,
+      "p10_totR": -25.1,
+      "p90_totR": 6.8
+    }
+  },
+  "confirm_cont": {
+    "trades": 85,
+    "wr": 42.4,
+    "wr_is": 40.6,
+    "wr_oos": 43.4,
+    "n_is": 32,
+    "n_oos": 53,
+    "tot_netR": 51.5,
+    "avg_netR": 0.605,
+    "pf": 1.82,
+    "avg_R_usd": 7.42,
+    "reasons": {
+      "stop": 49,
+      "target": 36
+    },
+    "coinflip": {
+      "avg_wr": 30.8,
+      "avg_totR": 11.2,
+      "p10_totR": -5.9,
+      "p90_totR": 26.5
+    }
+  },
+  "confirm_retest": {
+    "trades": 74,
+    "wr": 29.7,
+    "wr_is": 22.2,
+    "wr_oos": 34.0,
+    "n_is": 27,
+    "n_oos": 47,
+    "tot_netR": 8.7,
+    "avg_netR": 0.117,
+    "pf": 1.25,
+    "avg_R_usd": 8.17,
+    "reasons": {
+      "stop": 52,
+      "target": 22
+    },
+    "coinflip": {
+      "avg_wr": 25.0,
+      "avg_totR": -6.6,
+      "p10_totR": -21.8,
+      "p90_totR": 8.0
+    }
+  }
+}

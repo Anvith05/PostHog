@@ -1,0 +1,75 @@
+{
+  "variant": "close_strict + skip both-break days, target 3R, range>=10x spread",
+  "trades": 48,
+  "win_rate": 27.1,
+  "wr_2025": 21.4,
+  "wr_2026": 29.4,
+  "n_2025": 14,
+  "n_2026": 34,
+  "total_netR": 0.7,
+  "avg_netR": 0.015,
+  "pf": 1.11,
+  "reasons": {
+    "stop": 34,
+    "target": 12,
+    "time": 2
+  },
+  "longest_losing_streak": 11,
+  "equity": {
+    "final": 10017.0,
+    "total_pct": 0.2,
+    "cagr_pct": 0.29,
+    "max_dd_pct": -6.0,
+    "sharpe": -0.44
+  },
+  "coin_flip_30runs": {
+    "avg_WR": 25.5,
+    "avg_totR": -2.5,
+    "p90_totR": 12.6,
+    "p10_totR": -18.5
+  },
+  "monthly": {
+    "2025-10": {
+      "sum": 2.72,
+      "count": 5
+    },
+    "2025-11": {
+      "sum": -4.22,
+      "count": 4
+    },
+    "2025-12": {
+      "sum": -1.35,
+      "count": 5
+    },
+    "2026-01": {
+      "sum": -1.58,
+      "count": 6
+    },
+    "2026-02": {
+      "sum": 2.19,
+      "count": 8
+    },
+    "2026-03": {
+      "sum": -2.43,
+      "count": 10
+    },
+    "2026-04": {
+      "sum": 3.51,
+      "count": 8
+    },
+    "2026-05": {
+      "sum": 1.86,
+      "count": 2
+    }
+  },
+  "dirs": {
+    "-1": {
+      "mean": 0.135,
+      "count": 27
+    },
+    "1": {
+      "mean": -0.14,
+      "count": 21
+    }
+  }
+}
