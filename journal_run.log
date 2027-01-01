@@ -1,12 +1,12 @@
 ::notice::dataset: 74 weeks needed · 74 to download
 ::notice::aggregated 10 weeks · 12s elapsed
-::notice::aggregated 20 weeks · 20s elapsed
-::notice::aggregated 30 weeks · 26s elapsed
-::notice::aggregated 40 weeks · 33s elapsed
-::notice::aggregated 50 weeks · 44s elapsed
-::notice::aggregated 60 weeks · 54s elapsed
-::notice::aggregated 70 weeks · 65s elapsed
-::notice::dataset ready: 74 weeks aggregated · 69s elapsed
+::notice::aggregated 20 weeks · 21s elapsed
+::notice::aggregated 30 weeks · 29s elapsed
+::notice::aggregated 40 weeks · 37s elapsed
+::notice::aggregated 50 weeks · 50s elapsed
+::notice::aggregated 60 weeks · 62s elapsed
+::notice::aggregated 70 weeks · 75s elapsed
+::notice::dataset ready: 74 weeks aggregated · 80s elapsed
 ::notice::tick-derived days usable: 365/368
 ::notice::evaluated 50/368 days · 0 trades · equity 5000.00 · {'ticks': 0, 'weeks': 74, 'vision': 11, 'coinbase': 0, 'binanus': 0, 'nodata': 2, 'badpx': 0, 'tickdays': 50}
 ::notice::evaluated 100/368 days · 5 trades · equity 4918.64 · {'ticks': 0, 'weeks': 74, 'vision': 22, 'coinbase': 0, 'binanus': 0, 'nodata': 2, 'badpx': 0, 'tickdays': 99}
@@ -24,5 +24,12 @@
 ::notice::state SKIPPED_BOTH_BREAK: 6
 ::notice::state SKIPPED_FILTER: 240
 ::notice::state TRADED: 86
-::error::instrument identity check FAILED — 2025-10-17 trade {'day': '2025-10-17', 'side': 'SELL', 'entry': 4306.26, 'stop': 4314.61, 'target': 4281.24, 'exit_px': 4281.24, 'reason': 'target', 'r': 8.34, 'pnl_usd': 122.55, 'oz': 5, 'equity_after': 5014.23, 'range_high': 4316.715, 'range_low': 4310.625, 'confirm_min': 571, 'fill_min': 572, 'exit_min': 575, 'state': 'TRADED'} does not match the raw-tick-verified SELL 4336.58 (data is not Dukascopy spot XAU/USD)
-::notice::SANITY FAIL
+Traceback (most recent call last):
+  File "/home/runner/work/PostHog/PostHog/gold-trader/journal/run_journal.py", line 393, in <module>
+    ok = sanity_check(trades)
+  File "/home/runner/work/PostHog/PostHog/gold-trader/journal/run_journal.py", line 376, in sanity_check
+    log(f"instrument identity: 2025-10-17 OR {rec['range_high']}/{rec['range_low']} matches raw ticks; "
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"trade {rec['side']} {rec['entry']} R {rec['r']} {rec['reason']} (FTMO feed recorded 4336.58/4.76 — different broker feed)", flush=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: log() got an unexpected keyword argument 'flush'
