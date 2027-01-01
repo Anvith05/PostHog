@@ -16,8 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Regenerate backtest journal (unmodified engine over real PAXG 1m data)
-        run: python3 journal/run_journal.py
+      - name: Regenerate backtest journal (unmodified engine over real minute data)
+        run: python3 journal/run_journal.py 2>&1 | tee journal_run.log
+
+      - name: Commit run log on failure
+        if: failure()
+        run: |
+          git config user.name "journal-bot"
+          git config user.email "journal-bot@users.noreply.github.com"
+          git add journal_run.log
+          git commit -m "journal: run log (failure)"
+          git push
 
       - name: Commit journal output
         run: |
