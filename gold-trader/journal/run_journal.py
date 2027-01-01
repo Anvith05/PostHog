@@ -374,7 +374,7 @@ def sanity_check(trades):
               f"does not match raw-tick Dukascopy levels (4316.72/4310.62)", flush=True)
         return False
     log(f"instrument identity: 2025-10-17 OR {rec['range_high']}/{rec['range_low']} matches raw ticks; "
-        f"trade {rec['side']} {rec['entry']} R {rec['r']} {rec['reason']} (FTMO feed recorded 4336.58/4.76 — different broker feed)", flush=True)
+        f"trade {rec['side']} {rec['entry']} R {rec['r']} {rec['reason']} (FTMO feed recorded 4336.58/4.76 — different broker feed)")
     hit = side_ok = 0
     for day, (side, r) in known.items():
         t = jmap.get(day)
