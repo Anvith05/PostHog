@@ -110,7 +110,8 @@ def load_asian_days():
         if not os.path.exists(fp):
             continue
         g = pd.read_parquet(fp)
-        g = g[g["index"] % 1440 <= 510]
+        g.columns = ["emin", "open", "high", "low", "close"]   # positional: col 0 = UTC minute bucket
+        g = g[g["emin"] % 1440 <= 510]
         for emin, o, h, lo, c in g.itertuples(index=False):
             d = datetime.fromtimestamp(emin * 60, timezone.utc)
             if d.weekday() >= 5:
@@ -370,6 +371,7 @@ def sanity_ny(week_file, want_day):
     if not os.path.exists(week_file):
         return "SKIPPED (week file missing)"
     g = pd.read_parquet(week_file)
+    g.columns = ["emin", "open", "high", "low", "close"]       # positional: col 0 = UTC minute bucket
     rows = []
     for emin, o, h, lo, c in g.itertuples(index=False):
         dt = datetime.fromtimestamp(emin * 60, timezone.utc)
