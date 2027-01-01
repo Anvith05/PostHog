@@ -7,8 +7,8 @@
 /* global LightweightCharts */
 import { NY, nyToFakeSec, hhmm, istFromNyMinute, nyParts } from "./lib.js";
 
-const GOLD = "#e3b341", UP = "#2ebd85", DOWN = "#f6465d", BLUE = "#5b9cf6";
-const GRID = "#141c2b", TEXT = "#8fa0b8", BORDER = "#1c2841";
+const GOLD = "#f0b34e", UP = "#00d18f", DOWN = "#ff4d5e", BLUE = "#6aa6ff";
+const GRID = "#161c2c", TEXT = "#9aa5bd", BORDER = "#2c3654";
 
 function baseOptions(h = 460) {
   return {

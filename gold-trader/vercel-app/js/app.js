@@ -49,7 +49,15 @@ async function poll(topic, url, force = false) {
   if (store.replayHold) return; // user pinned the replay session — don't overwrite it
   try {
     const data = await getJson(url);
-    if (topic === "state" && store.replay) { store.replay = false; store.replayHold = false; }
+    store.lastOk[topic] = now;
+    delete store.errs[topic];
+    if (topic === "state") {
+      store.live = data; // always track the live engine even while viewing replay
+      if (store.replay && !liveIsEmpty(data)) { switchToLive(); return; }      // live day became interesting → switch back
+      if (!store.replay && !store.forceLive && liveIsEmpty(data)) { seedReplay(false); return; } // quiet/holiday live → show recorded session
+      if (!liveIsEmpty(data)) store.forceLive = false;
+    }
+    if (store.replay) { connRefresh(); store.firstPaintDone = true; return; }  // replay view: don't overwrite display data
     if (topic === "candles") {
       const sig = data.length ? `${data.length}|${data[data.length - 1].minute}|${data[data.length - 1].close}` : "0";
       if (sig !== store._csig) { store.candles = data; store._csig = sig; emit("candles"); }
@@ -73,8 +81,19 @@ async function poll(topic, url, force = false) {
 
 /* ------------------------- replay (real session) ------------------------ */
 /* Loads the recorded 2026-12-23 session (real PAXG/USDT candles evaluated
-   by the exact engine rules). Used as automatic fallback when /api/* is
-   unreachable and via the explicit Workspace replay control. */
+   by the exact engine rules). Used as automatic fallback when the live day
+   is quiet (pre-open / holiday / booting) or the API is unreachable, and
+   via the explicit Workspace replay control. */
+function liveIsEmpty(st) {
+  return !!st && (st.state === "PRE_OPEN" || st.state === "BOOTING" || st.state == null)
+    && !(st.events || []).length;
+}
+function switchToLive() {
+  store.replay = false; store.replayHold = false; store.replaySeeded = false;
+  store.state = null; store.trades = []; store.candles = [];
+  delete store._sig_state; delete store._sig_trades; store._csig = null;
+  pollAll(true);
+}
 export function seedReplay(hold) {
   if (!PREVIEW || !PREVIEW.state) return;
   store.replay = true; store.replayHold = !!hold; store.replaySeeded = true;
@@ -86,17 +105,12 @@ export function seedReplay(hold) {
 }
 export function replayActive() { return !!store.replay; }
 export function toggleReplay() {
-  if (store.replay) { // back to live
-    store.replay = false; store.replayHold = false; store.replaySeeded = false;
-    store.state = null; store.trades = []; store.candles = [];
-    store.lastOk = { state: 0, trades: 0, candles: 0 };
-    pollAll(true);
-  } else {
-    seedReplay(true);
-  }
+  if (store.replay) { store.forceLive = true; switchToLive(); }
+  else seedReplay(true);
   return store.replay;
 }
 export function replayDay() { return PREVIEW ? PREVIEW.day : null; }
+export function liveState() { return store.live || null; }
 
 export function pollAll(force = false) {
   poll("state", "/api/state", force);
@@ -117,8 +131,16 @@ export function connState() {
   const errs = Object.keys(store.errs);
   const lastTs = Math.max(store.lastOk.state, store.lastOk.candles, store.lastOk.trades);
   const age = lastTs ? Date.now() - lastTs : null;
-  if (store.replay && !store.lastOk.state)
-    return { cls: "warn", text: `REPLAY — live engine unreachable here · showing recorded session ${PREVIEW.day} (real market data, engine-evaluated)` };
+  if (store.replay) {
+    const lv = store.live;
+    const liveTxt = lv
+      ? `live now: ${lv.state}${(lv.events || []).length ? "" : " · quiet session"}`
+      : "connecting to live engine…";
+    return {
+      cls: "warn", replay: true,
+      text: `Viewing last traded session ${PREVIEW.day} — real recorded data, engine-evaluated · ${liveTxt}`,
+    };
+  }
   if (errs.length && !lastTs) return { cls: "err", text: "Connecting to engine…" };
   if (errs.length) return { cls: "err", text: `Data connection issue (${errs.join(", ")}) — retrying… last update ${fmtAge(Date.now() - lastTs)}` };
   if (age != null && age > 240000) return { cls: "warn", text: `Engine quiet — last update ${fmtAge(age)} (cron runs every 60s)` };
@@ -129,8 +151,14 @@ function connRefresh() {
   const bar = document.getElementById("connbar");
   const st = connState();
   if (!bar) return;
-  if (st) { bar.className = "connbar " + st.cls; bar.innerHTML = `<span class="conn-dot"></span>${st.text}`; bar.classList.remove("hidden"); }
-  else bar.classList.add("hidden");
+  if (st) {
+    bar.className = "connbar " + st.cls;
+    bar.innerHTML = `<span class="conn-dot"></span><span class="conn-txt">${st.text}</span>` +
+      (st.replay ? `<button class="btn tiny conn-btn" id="conn-live">View live</button>` : "");
+    bar.classList.remove("hidden");
+    const btn = document.getElementById("conn-live");
+    if (btn) btn.onclick = () => { toggleReplay(); };
+  } else bar.classList.add("hidden");
   // nav conn dot
   const dot = document.getElementById("nav-conn");
   if (dot) { dot.className = "dot " + (st ? (st.cls === "err" ? "err" : st.cls === "warn" ? "warn" : "idle") : "live"); }
