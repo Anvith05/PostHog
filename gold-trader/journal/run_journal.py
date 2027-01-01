@@ -210,8 +210,7 @@ def probe_sources():
             rows = get(date(2025, 1, 2))
             if rows and 1000 < rows[0][1] < 10000:
                 fr = flat_ratio(rows)
-                px = [c for _, _, _, _, c in candles_from(rows, 570, 960)[:60]]
-                levels = len(set(px))
+                levels = len({c["close"] for c in candles_from(rows, 570, 960)[:60]})
                 ok = fr < 0.5 and levels > 20
                 print(f"::{'notice' if ok else 'warning'}::probe {name}: {len(rows)} candles · "
                       f"flat {fr:.0%} · {levels} distinct closes · {time.time() - t0:.1f}s", flush=True)
