@@ -25,7 +25,15 @@ export function renderActivePage(_topic, page = null) {
   try {
     ({ overview: renderOverview, workspace: renderWorkspace, history: renderHistory,
        analytics: renderAnalytics, settings: renderSettings }[activePage])();
-  } catch (e) { console.error("render failed:", e); }
+  } catch (e) {
+    console.error("render failed:", e);
+    const bar = document.getElementById("connbar");
+    if (bar) {
+      bar.className = "connbar err";
+      bar.innerHTML = `<span class="conn-dot"></span><span class="conn-txt">Render error on ${activePage} page — ${String(e.message || e)}</span>`;
+      bar.classList.remove("hidden");
+    }
+  }
   document.dispatchEvent(new CustomEvent("page:shown"));
 }
 
