@@ -1,24 +1,4 @@
-::warning::Dukascopy probe failed: URLError <urlopen error [Errno 104] Connection reset by peer>
-::notice::source probe: Binance.US OK (486 candles, 0.8s)
-::notice::fetched 50/368 days · {'dukas': 0, 'binance': 50, 'nodata': 0, 'badpx': 0}
-::notice::fetched 100/368 days · {'dukas': 0, 'binance': 101, 'nodata': 0, 'badpx': 0}
-::notice::fetched 150/368 days · {'dukas': 0, 'binance': 150, 'nodata': 0, 'badpx': 0}
-::notice::fetched 200/368 days · {'dukas': 0, 'binance': 200, 'nodata': 0, 'badpx': 0}
-::notice::fetched 250/368 days · {'dukas': 0, 'binance': 257, 'nodata': 0, 'badpx': 0}
-::notice::fetched 300/368 days · {'dukas': 0, 'binance': 300, 'nodata': 0, 'badpx': 0}
-::notice::fetched 350/368 days · {'dukas': 0, 'binance': 362, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 50/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 418, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 100/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 468, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 150/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 518, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 200/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 568, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 250/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 618, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 300/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 668, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 350/368 days · 0 trades · equity 5000.00 · {'dukas': 0, 'binance': 718, 'nodata': 0, 'badpx': 0}
-
-JOURNAL: 0 trades over 368 trading days · final equity 5000.00
-sources: {'dukas': 0, 'binance': 736, 'nodata': 0, 'badpx': 0}
-  ORDER_REJECTED: 2
-  SKIPPED_BAD_CANDLE: 364
-  SKIPPED_FILTER: 2
-sanity: journal hit 0/6 known days, side match 0/6
-SANITY FAIL
+::warning::probe vision failed: ValueError too many values to unpack (expected 5, got 6)
+::warning::probe coinbase: no usable rows (0.5s)
+::warning::probe binanus failed: ValueError too many values to unpack (expected 5, got 6)
+::error::no usable data source from this runner — journal aborted
