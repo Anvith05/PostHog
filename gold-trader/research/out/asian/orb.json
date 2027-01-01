@@ -1,0 +1,152 @@
+[
+ {
+  "mode": "filter 10x spread $0.45",
+  "equity": 4701.6,
+  "trades": [],
+  "states": {
+   "NO_DATA": 153,
+   "SKIPPED_FILTER": 282,
+   "ORDER_CANCELLED": 9,
+   "TRADED": 57,
+   "SKIPPED_BOTH_BREAK": 2,
+   "DAY_DEAD": 10,
+   "ORDER_EXPIRED": 1,
+   "NO_CONFIRM": 1,
+   "ORDER_REJECTED": 1
+  },
+  "stats": {
+   "n": 57,
+   "wins": 14,
+   "losses": 43,
+   "winRate": 24.6,
+   "pnl": -298.41,
+   "pf": 0.86,
+   "totalR": -7.5,
+   "avgR": -0.13,
+   "maxDD": 697.41,
+   "equity": 4701.59,
+   "months": 11,
+   "posMonths": 5
+  }
+ },
+ {
+  "mode": "filter 6x spread $0.45",
+  "equity": 4455.9,
+  "trades": [],
+  "states": {
+   "NO_DATA": 153,
+   "SKIPPED_FILTER": 220,
+   "TRADED": 102,
+   "ORDER_CANCELLED": 13,
+   "DAY_DEAD": 17,
+   "SKIPPED_BOTH_BREAK": 8,
+   "ORDER_EXPIRED": 1,
+   "NO_CONFIRM": 1,
+   "ORDER_REJECTED": 1
+  },
+  "stats": {
+   "n": 102,
+   "wins": 25,
+   "losses": 77,
+   "winRate": 24.5,
+   "pnl": -544.12,
+   "pf": 0.85,
+   "totalR": -18.0,
+   "avgR": -0.18,
+   "maxDD": 1257.32,
+   "equity": 4455.88,
+   "months": 14,
+   "posMonths": 6
+  }
+ },
+ {
+  "mode": "filter 4x spread $0.45",
+  "equity": 3807.3,
+  "trades": [],
+  "states": {
+   "NO_DATA": 153,
+   "SKIPPED_FILTER": 143,
+   "TRADED": 157,
+   "SKIPPED_BOTH_BREAK": 13,
+   "ORDER_CANCELLED": 23,
+   "DAY_DEAD": 23,
+   "ORDER_EXPIRED": 2,
+   "NO_CONFIRM": 1,
+   "ORDER_REJECTED": 1
+  },
+  "stats": {
+   "n": 157,
+   "wins": 39,
+   "losses": 118,
+   "winRate": 24.8,
+   "pnl": -1192.7,
+   "pf": 0.76,
+   "totalR": -32.6,
+   "avgR": -0.21,
+   "maxDD": 1676.25,
+   "equity": 3807.3,
+   "months": 16,
+   "posMonths": 5
+  }
+ },
+ {
+  "mode": "filter 3x spread $0.45",
+  "equity": 4041.12,
+  "trades": [],
+  "states": {
+   "NO_DATA": 153,
+   "TRADED": 183,
+   "SKIPPED_FILTER": 107,
+   "DAY_DEAD": 30,
+   "SKIPPED_BOTH_BREAK": 13,
+   "ORDER_CANCELLED": 26,
+   "ORDER_EXPIRED": 2,
+   "NO_CONFIRM": 1,
+   "ORDER_REJECTED": 1
+  },
+  "stats": {
+   "n": 183,
+   "wins": 49,
+   "losses": 134,
+   "winRate": 26.8,
+   "pnl": -958.91,
+   "pf": 0.84,
+   "totalR": -29.3,
+   "avgR": -0.16,
+   "maxDD": 1882.05,
+   "equity": 4041.09,
+   "months": 17,
+   "posMonths": 6
+  }
+ },
+ {
+  "mode": "filter 3x spread $0.80",
+  "equity": 3882.62,
+  "trades": [],
+  "states": {
+   "NO_DATA": 153,
+   "SKIPPED_FILTER": 199,
+   "TRADED": 114,
+   "ORDER_CANCELLED": 16,
+   "DAY_DEAD": 21,
+   "SKIPPED_BOTH_BREAK": 10,
+   "ORDER_EXPIRED": 1,
+   "NO_CONFIRM": 1,
+   "ORDER_REJECTED": 1
+  },
+  "stats": {
+   "n": 114,
+   "wins": 28,
+   "losses": 86,
+   "winRate": 24.6,
+   "pnl": -1117.4,
+   "pf": 0.73,
+   "totalR": -34.7,
+   "avgR": -0.3,
+   "maxDD": 1624.51,
+   "equity": 3882.6,
+   "months": 14,
+   "posMonths": 4
+  }
+ }
+]
