@@ -1,0 +1,48 @@
+:root{
+  --bg:#0d1017; --card:#151a24; --line:#232b3a; --gold:#e8b64c; --up:#3fb27f;
+  --down:#e05555; --text:#dfe6f1; --mut:#8b96a9;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{background:var(--bg); color:var(--text); font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+header{display:flex; justify-content:space-between; align-items:center; padding:14px 22px; border-bottom:1px solid var(--line); background:#10141d; position:sticky; top:0; z-index:5}
+.brand{display:flex; gap:14px; align-items:center}
+.logo{background:linear-gradient(145deg,#e8b64c,#b98a2e); color:#171207; font-weight:800; border-radius:10px; padding:10px 12px; font-size:20px}
+h1{font-size:17px; letter-spacing:.5px} h1 small{color:var(--mut); font-weight:500; margin-left:8px; font-size:12px}
+.sub{color:var(--mut); font-size:12px}
+.clocks{display:flex; gap:22px}
+.clock{text-align:right} .clock label{display:block; font-size:10px; color:var(--mut); letter-spacing:1px}
+.clock span{font-size:19px; font-variant-numeric:tabular-nums}
+.clock.price span{color:var(--gold); font-weight:700}
+.banner{padding:10px 22px; background:#2b2417; color:#f2cf8b; border-bottom:1px solid #4a3d20}
+.hidden{display:none}
+main{padding:18px; max-width:1250px; margin:0 auto}
+.grid{display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:14px}
+.grid2{display:grid; grid-template-columns: 1.5fr 1fr; gap:14px; margin-top:14px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px}
+.card h2{font-size:13px; text-transform:uppercase; letter-spacing:1.2px; color:var(--mut); margin-bottom:10px}
+.hint{font-size:10px; text-transform:none; letter-spacing:0}
+.kv{display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #202836; font-size:13px}
+.kv:last-child{border:0} .kv span{color:var(--mut)} .kv.big b{font-size:20px; color:var(--gold)}
+.signal-body{min-height:120px}
+.signal-body .side{font-size:26px; font-weight:800}
+.buy{color:var(--up)} .sell{color:var(--down)}
+.levels{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0}
+.level{background:#0f1420; border:1px solid var(--line); border-radius:8px; padding:8px; text-align:center}
+.level label{display:block; font-size:10px; color:var(--mut); letter-spacing:1px}
+.level b{font-size:16px}
+.level.stop b{color:var(--down)} .level.target b{color:var(--up)}
+.meta{display:flex; gap:14px; font-size:12px; color:var(--mut); flex-wrap:wrap}
+.pill{background:#0f1420; border:1px solid var(--line); padding:2px 10px; border-radius:20px}
+.events{list-style:none; font-size:13px; max-height:340px; overflow:auto}
+.events li{padding:6px 8px; border-bottom:1px dashed #202836}
+.events .t{color:var(--gold); font-variant-numeric:tabular-nums; margin-right:8px}
+table{width:100%; border-collapse:collapse; font-size:12.5px}
+th{color:var(--mut); text-align:left; font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); font-size:11px; text-transform:uppercase}
+td{padding:6px 8px; border-bottom:1px dashed #1c2432; font-variant-numeric:tabular-nums}
+.pos{color:var(--up)} .neg{color:var(--down)}
+.rules{padding-left:18px; font-size:13px; display:grid; gap:4px}
+.ist{color:var(--gold)} .ny{color:#7fb3ff}
+.evidence{margin-top:10px; padding:10px; background:#0f1420; border:1px solid var(--line); border-radius:8px; font-size:12px; color:var(--mut)}
+.muted{color:var(--mut)}
+footer{display:flex; justify-content:space-between; gap:10px; padding:14px 22px; color:#5b6679; font-size:11px; border-top:1px solid var(--line)}
+@media(max-width:1000px){ .grid,.grid2{grid-template-columns:1fr} header{flex-direction:column; gap:10px} }
