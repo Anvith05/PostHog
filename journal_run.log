@@ -1,4 +1,32 @@
-::warning::probe vision: 486 candles · flat 37% · 6 distinct closes · 0.6s
-::warning::probe coinbase: no usable rows (0.1s)
-::warning::probe binanus: 486 candles · flat 99% · 1 distinct closes · 0.7s
-::error::no usable data source from this runner — journal aborted
+::notice::dataset: 74 weeks needed · 74 to download
+::notice::aggregated 10 weeks · 9s elapsed
+::notice::aggregated 20 weeks · 13s elapsed
+::notice::aggregated 30 weeks · 17s elapsed
+::notice::aggregated 40 weeks · 21s elapsed
+::notice::aggregated 50 weeks · 27s elapsed
+::notice::aggregated 60 weeks · 34s elapsed
+::notice::aggregated 70 weeks · 41s elapsed
+::notice::dataset ready: 74 weeks aggregated · 44s elapsed
+::notice::evaluated 50/368 days · 1 trades · equity 4939.97 · {'ticks': 0, 'weeks': 74, 'vision': 50, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::evaluated 100/368 days · 2 trades · equity 4883.65 · {'ticks': 0, 'weeks': 74, 'vision': 100, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::evaluated 150/368 days · 2 trades · equity 4883.65 · {'ticks': 0, 'weeks': 74, 'vision': 150, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::evaluated 200/368 days · 3 trades · equity 4841.89 · {'ticks': 0, 'weeks': 74, 'vision': 200, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::evaluated 250/368 days · 11 trades · equity 5191.70 · {'ticks': 0, 'weeks': 74, 'vision': 250, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::evaluated 300/368 days · 33 trades · equity 5292.62 · {'ticks': 0, 'weeks': 74, 'vision': 300, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::evaluated 350/368 days · 49 trades · equity 5787.55 · {'ticks': 0, 'weeks': 74, 'vision': 350, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::JOURNAL: 50 trades over 368 trading days · final equity 5952.61
+::notice::sources: {'ticks': 0, 'weeks': 74, 'vision': 368, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
+::notice::state DAY_DEAD: 6
+::notice::state ORDER_CANCELLED: 8
+::notice::state ORDER_REJECTED: 3
+::notice::state SKIPPED_BAD_CANDLE: 11
+::notice::state SKIPPED_BOTH_BREAK: 7
+::notice::state SKIPPED_FILTER: 283
+::notice::state TRADED: 50
+::notice::check 2025-10-17: journal SELL R 4.76 vs FTMO SELL R 7.89
+::notice::check 2026-02-02: journal BUY R 17.29 vs FTMO BUY R 18.13
+::notice::check 2026-02-04: journal SELL R 26.95 vs FTMO SELL R 26.1
+::notice::check 2026-03-03: journal SELL R 19.95 vs FTMO SELL R 21.41
+::notice::check 2026-04-07: journal SELL R 6.79 vs FTMO SELL R 8.65
+::notice::sanity: journal hit 5/6 known days, side match 5/6
+::notice::SANITY PASS
