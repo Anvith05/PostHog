@@ -435,7 +435,7 @@ def crosscheck_journal_day(asian_days, journal_path, want_day):
     import urllib.request as _u
     _repo = "Touhid-HZ/xauusd-tick-data-2025"
     _url = f"https://raw.githubusercontent.com/{_repo}/main/data/tick/XAUUSD_{y}_w{w:02d}.csv.gz"
-    _probes = {f"{d} 13:00 GMT": f"2025-10-{d} 13:00:" for d in ("13", "14", "15", "16", "17", "18", "19", "20")}
+    _probes = {f"Oct{d}:{h}h": f"2025-10-{d} {h}:00:" for d in ("15", "16", "17", "20") for h in ("13", "15", "17", "19")}
     _gt = []
     try:
         _req = _u.Request(_url, headers=UA)
@@ -451,8 +451,9 @@ def crosscheck_journal_day(asian_days, journal_path, want_day):
         for _tag, _pref in _probes.items():
             _t = _lines.get(_tag, [])
             _gt.append(f"{_tag}: " + (f"o={_t[0]:.2f}" if _t else "none"))
-        _gt = ("RAW TICKS open @13:00GMT each day — " + " · ".join(_gt) +
-               " · journal@09:00NY(o)=4344.35 — find which day's ticks that is")
+        _gt = ("RAW TICKS opens — " + " · ".join(_gt) +
+               " · journal candles(o) @NY540/600/660/720/780: " +
+               ",".join(str(next((c["open"] for c in jc if c["minute"] == mm), None)) for mm in (540, 600, 660, 720, 780)))
     except Exception as _e:
         _gt = f"RAW TICKS probe failed: {type(_e).__name__} {str(_e)[:80]}"
     _rc540 = rmap.get(540)                      # research candle at NY minute 540 (09:00 NY)
