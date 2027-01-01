@@ -1,12 +1,12 @@
 ::notice::dataset: 74 weeks needed · 74 to download
-::notice::aggregated 10 weeks · 9s elapsed
-::notice::aggregated 20 weeks · 13s elapsed
-::notice::aggregated 30 weeks · 17s elapsed
-::notice::aggregated 40 weeks · 21s elapsed
-::notice::aggregated 50 weeks · 27s elapsed
-::notice::aggregated 60 weeks · 34s elapsed
-::notice::aggregated 70 weeks · 41s elapsed
-::notice::dataset ready: 74 weeks aggregated · 44s elapsed
+::notice::aggregated 10 weeks · 10s elapsed
+::notice::aggregated 20 weeks · 17s elapsed
+::notice::aggregated 30 weeks · 23s elapsed
+::notice::aggregated 40 weeks · 29s elapsed
+::notice::aggregated 50 weeks · 38s elapsed
+::notice::aggregated 60 weeks · 48s elapsed
+::notice::aggregated 70 weeks · 58s elapsed
+::notice::dataset ready: 74 weeks aggregated · 62s elapsed
 ::notice::evaluated 50/368 days · 1 trades · equity 4939.97 · {'ticks': 0, 'weeks': 74, 'vision': 50, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
 ::notice::evaluated 100/368 days · 2 trades · equity 4883.65 · {'ticks': 0, 'weeks': 74, 'vision': 100, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
 ::notice::evaluated 150/368 days · 2 trades · equity 4883.65 · {'ticks': 0, 'weeks': 74, 'vision': 150, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
