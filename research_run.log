@@ -1,8 +1,8 @@
 ::notice::dataset: 0/75 weeks cached · 75 to fetch
-::notice::dataset ready: 75/75 weeks · 35s
+::notice::dataset ready: 75/75 weeks · 27s
 ::notice::loaded 366 GMT weekdays · 00:00-08:30 GMT M1
 ::notice::NY sanity on this pipeline: SELL entry 4306.26 stop 4314.61 R 8.34 exit target 4281.24 pnl 122.55 [journal 2025-10-17: SELL entry 4336.58 stop 4344.75 R 4.76 target exit 4283.19 +137.70]
-::notice::cross-check vs journal day candles: overlap 480/480 journal candles · max price diff 38.85 · mean 14.555 · journal candles → SELL entry 4336.58 R 4.76 target [recorded: SELL entry 4336.58 R 4.76]
+::notice::cross-check vs journal day candles: RAW TICKS probe failed: NameError name 'io' is not defined · research M1 @09:00NY (4314.35, 4315.99, 4303.63, 4308.01) · journal @09:00NY (4344.35,) · pandas 3.1.2 · ts_dtype_probe skipped · overlap 480/480 journal candles · max price diff 38.85 · mean 14.555 · max price diff 38.85 · mean 14.555 · journal candles → SELL entry 4336.58 R 4.76 target [recorded: SELL entry 4336.58 R 4.76]
 ::notice::ORB 10x/$0.45: {'n': 57, 'wins': 14, 'losses': 43, 'winRate': 24.6, 'pnl': -298.41, 'pf': 0.86, 'totalR': -7.5, 'avgR': -0.13, 'maxDD': 697.41, 'equity': 4701.59, 'months': 11, 'posMonths': 5}
 ::notice::ORB 6x/$0.45: {'n': 102, 'wins': 25, 'losses': 77, 'winRate': 24.5, 'pnl': -544.12, 'pf': 0.85, 'totalR': -18.0, 'avgR': -0.18, 'maxDD': 1257.32, 'equity': 4455.88, 'months': 14, 'posMonths': 6}
 ::notice::ORB 4x/$0.45: {'n': 157, 'wins': 39, 'losses': 118, 'winRate': 24.8, 'pnl': -1192.7, 'pf': 0.76, 'totalR': -32.6, 'avgR': -0.21, 'maxDD': 1676.25, 'equity': 3807.3, 'months': 16, 'posMonths': 5}
