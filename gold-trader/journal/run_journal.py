@@ -26,6 +26,7 @@ import struct
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -106,7 +107,7 @@ def binance_day(day):
     start = int(datetime(day.year, day.month, day.day, 9, 0, tzinfo=NY).timestamp() * 1000)
     end = int(datetime(day.year, day.month, day.day, 17, 5, tzinfo=NY).timestamp() * 1000)
     url = f"{BINANCE_US}?symbol=PAXGUSDT&interval=1m&startTime={start}&endTime={end}&limit=1000"
-    out = [[int(k[0]), float(k[1]), float(k[2]), float(k[3]), float(k[4])] for k in json.load(urllib.request.urlopen(url, timeout=25))]
+    out = [[int(k[0]), float(k[1]), float(k[2]), float(k[3]), float(k[4])] for k in json.load(urllib.request.urlopen(url, timeout=10))]
     with open(fp, "w") as f:
         json.dump(out, f)
     return out
@@ -125,32 +126,56 @@ def candles_from(rows, lo, hi):
     return cs
 
 
-def fetch_day(day):
-    """Real 1-minute rows for one day. Prefers Dukascopy XAU/USD; falls back
-    to Binance.US PAXG/USDT. Rows: [epoch_ms, open, high, low, close]."""
-    for attempt in range(3):
-        try:
-            rows = dukascopy_day(day)
-            if rows:
-                stats["dukas"] += 1
-                return rows, "dukas"
-            break
-        except Exception as e:
-            if attempt == 2:
-                print(f"  !! dukascopy failed {day}: {type(e).__name__} {e}", flush=True)
-            time.sleep(1.0)
-    for attempt in range(3):
-        try:
-            rows = binance_day(day)
-            if rows:
-                stats["binance"] += 1
-                return rows, "binance"
-            break
-        except Exception as e:
-            if attempt == 2:
-                print(f"  !! binance failed {day}: {type(e).__name__} {e}", flush=True)
-            time.sleep(1.0)
-    return None, None
+def fetch_day(day, primary="dukas"):
+    """Real 1-minute rows for one day. Prefers the probed primary source
+    (Dukascopy XAU/USD or Binance.US PAXG/USDT). Rows: [epoch_ms, o, h, l, c]."""
+    sources = (dukascopy_day, binance_day) if primary == "dukas" else (binance_day, dukascopy_day)
+    for get in sources:
+        for attempt in range(2 if get is dukascopy_day else 1):
+            try:
+                rows = get(day)
+                if rows:
+                    stats["dukas" if get is dukascopy_day else "binance"] += 1
+                    return rows
+                break                        # empty / no session that day
+            except Exception as e:
+                if attempt == (1 if get is dukascopy_day else 0):
+                    print(f"  !! {get.__name__} failed {day}: {type(e).__name__} {str(e)[:120]}", flush=True)
+                time.sleep(0.5)
+    return None
+
+
+def probe_sources():
+    """Decide the primary source with a known-trading day (2025-01-02)."""
+    t0 = time.time()
+    try:
+        rows = dukascopy_day(date(2025, 1, 2))
+        if rows and 1000 < rows[0][1] < 10000:
+            print(f"::notice::source probe: Dukascopy OK ({len(rows)} candles, {time.time() - t0:.1f}s)", flush=True)
+            return "dukas"
+        print(f"::warning::Dukascopy probe returned no usable data ({time.time() - t0:.1f}s)", flush=True)
+    except Exception as e:
+        print(f"::warning::Dukascopy probe failed: {type(e).__name__} {str(e)[:150]}", flush=True)
+    t0 = time.time()
+    try:
+        rows = binance_day(date(2025, 1, 2))
+        if rows and 1000 < rows[0][1] < 10000:
+            print(f"::notice::source probe: Binance.US OK ({len(rows)} candles, {time.time() - t0:.1f}s)", flush=True)
+            return "binance"
+        print(f"::warning::Binance.US probe returned no usable data", flush=True)
+    except Exception as e:
+        print(f"::warning::Binance.US probe failed: {type(e).__name__} {str(e)[:150]}", flush=True)
+    return None
+
+
+def prefetch(days, primary, workers=8):
+    """Parallel cache warm-up (fetch is IO-bound; evaluation stays sequential)."""
+    done = 0
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for _ in ex.map(lambda d: fetch_day(d, primary), days):
+            done += 1
+            if done % 50 == 0:
+                print(f"::notice::fetched {done}/{len(days)} days · {stats}", flush=True)
 
 
 def run():
@@ -164,8 +189,20 @@ def run():
             days.append(d)
         d += timedelta(days=1)
 
+    primary = probe_sources()
+    if not primary:
+        print("::error::both data sources unavailable from this runner — journal aborted", flush=True)
+        sys.exit(2)
+    t_start = time.time()
+    prefetch(days, primary)
+    partial = False
+
     for i, day in enumerate(days):
-        rows, src = fetch_day(day)
+        if time.time() - t_start > 2400:      # hard runtime guard (~40 min)
+            print("::warning::runtime guard hit — journaling what was cached", flush=True)
+            partial = True
+            break
+        rows = fetch_day(day, primary)        # cache hit after prefetch
         if not rows:
             stats["nodata"] += 1
             continue
@@ -207,7 +244,7 @@ def run():
                         "export const DAY = " + json.dumps({"day": day.isoformat(), "candles": cs_chart},
                                                            separators=(",", ":")) + ";\n")
         if (i + 1) % 50 == 0:
-            print(f"  … {i + 1}/{len(days)} days · {len(trades)} trades · equity {equity:.2f} · {stats}", flush=True)
+            print(f"::notice::evaluated {i + 1}/{len(days)} days · {len(trades)} trades · equity {equity:.2f} · {stats}", flush=True)
 
     meta = {
         "generated": datetime.now(NY).isoformat(timespec="seconds"),
@@ -218,6 +255,7 @@ def run():
         "window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
         "daysEvaluated": len(days),
         "states": states,
+        "partial": partial,
     }
     with open(os.path.join(OUT, "index.js"), "w") as f:
         f.write("/* =====================================================================\n"
