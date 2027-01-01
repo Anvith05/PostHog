@@ -1,4 +1,4 @@
-::warning::probe vision failed: ValueError too many values to unpack (expected 5, got 6)
-::warning::probe coinbase: no usable rows (0.5s)
-::warning::probe binanus failed: ValueError too many values to unpack (expected 5, got 6)
+::warning::probe vision: 486 candles · flat 37% · 6 distinct closes · 0.6s
+::warning::probe coinbase: no usable rows (0.1s)
+::warning::probe binanus: 486 candles · flat 99% · 1 distinct closes · 0.7s
 ::error::no usable data source from this runner — journal aborted
