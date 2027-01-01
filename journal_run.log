@@ -1,12 +1,12 @@
 ::notice::dataset: 74 weeks needed · 74 to download
-::notice::aggregated 10 weeks · 12s elapsed
-::notice::aggregated 20 weeks · 21s elapsed
-::notice::aggregated 30 weeks · 29s elapsed
-::notice::aggregated 40 weeks · 37s elapsed
-::notice::aggregated 50 weeks · 50s elapsed
-::notice::aggregated 60 weeks · 62s elapsed
-::notice::aggregated 70 weeks · 75s elapsed
-::notice::dataset ready: 74 weeks aggregated · 80s elapsed
+::notice::aggregated 10 weeks · 11s elapsed
+::notice::aggregated 20 weeks · 19s elapsed
+::notice::aggregated 30 weeks · 25s elapsed
+::notice::aggregated 40 weeks · 32s elapsed
+::notice::aggregated 50 weeks · 41s elapsed
+::notice::aggregated 60 weeks · 52s elapsed
+::notice::aggregated 70 weeks · 61s elapsed
+::notice::dataset ready: 74 weeks aggregated · 65s elapsed
 ::notice::tick-derived days usable: 365/368
 ::notice::evaluated 50/368 days · 0 trades · equity 5000.00 · {'ticks': 0, 'weeks': 74, 'vision': 11, 'coinbase': 0, 'binanus': 0, 'nodata': 2, 'badpx': 0, 'tickdays': 50}
 ::notice::evaluated 100/368 days · 5 trades · equity 4918.64 · {'ticks': 0, 'weeks': 74, 'vision': 22, 'coinbase': 0, 'binanus': 0, 'nodata': 2, 'badpx': 0, 'tickdays': 99}
@@ -24,12 +24,11 @@
 ::notice::state SKIPPED_BOTH_BREAK: 6
 ::notice::state SKIPPED_FILTER: 240
 ::notice::state TRADED: 86
-Traceback (most recent call last):
-  File "/home/runner/work/PostHog/PostHog/gold-trader/journal/run_journal.py", line 393, in <module>
-    ok = sanity_check(trades)
-  File "/home/runner/work/PostHog/PostHog/gold-trader/journal/run_journal.py", line 376, in sanity_check
-    log(f"instrument identity: 2025-10-17 OR {rec['range_high']}/{rec['range_low']} matches raw ticks; "
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        f"trade {rec['side']} {rec['entry']} R {rec['r']} {rec['reason']} (FTMO feed recorded 4336.58/4.76 — different broker feed)", flush=True)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: log() got an unexpected keyword argument 'flush'
+::notice::instrument identity: 2025-10-17 OR 4316.715/4310.625 matches raw ticks; trade SELL 4306.26 R 8.34 target (FTMO feed recorded 4336.58/4.76 — different broker feed)
+::notice::check 2025-10-17: journal SELL R 8.34 vs FTMO SELL R 7.89
+::notice::check 2026-02-02: journal BUY R 18.42 vs FTMO BUY R 18.13
+::notice::check 2026-02-04: journal SELL R 26.95 vs FTMO SELL R 26.1
+::notice::check 2026-03-03: journal SELL R 21.67 vs FTMO SELL R 21.41
+::notice::check 2026-04-07: journal SELL R 8.77 vs FTMO SELL R 8.65
+::notice::sanity: journal hit 5/6 known FTMO-feed days, side match 5/6 (informational — different broker feed)
+::notice::SANITY PASS
