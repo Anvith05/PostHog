@@ -301,7 +301,7 @@ def bt_asian_ob(days, spread=0.45, r_min=1.5, entry_end=390, exit_min=480,
                         # stop-first on the entry candle itself
                         if (pos["dir"] == 1 and lo <= pos["stop"]) or (pos["dir"] == -1 and h >= pos["stop"]):
                             hold = {"eq": equity}
-                            _close(hold, pos, -1.0, m, pos["stop"], "stop", spread, trades)
+                            _close(hold, pos, -1.0, m, pos["stop"], "stop", spread, trades, iso)
                             equity = hold["eq"]
                             pos = None
                             n_open += 1
@@ -318,7 +318,7 @@ def bt_asian_ob(days, spread=0.45, r_min=1.5, entry_end=390, exit_min=480,
                 else:
                     continue
                 hold = {"eq": equity}
-                _close(hold, pos, pnl_R, xm, xpx, reason, spread, trades)
+                _close(hold, pos, pnl_R, xm, xpx, reason, spread, trades, iso)
                 equity = hold["eq"]
                 pos = None
                 n_open += 1
@@ -328,13 +328,13 @@ def bt_asian_ob(days, spread=0.45, r_min=1.5, entry_end=390, exit_min=480,
     return {"mode": f"OB spread ${spread:.2f}", "equity": round(equity, 2), "trades": trades}
 
 
-def _close(hold, pos, pnl_R, xm, xpx, reason, spread, trades):
+def _close(hold, pos, pnl_R, xm, xpx, reason, spread, trades, iso=""):
     cfg = StrategyConfig()
     cfg.equity, cfg.price = hold["eq"], pos["entry"]
     oz = position_size(pos["R"], cfg)
     net = round(pnl_R * pos["R"] * oz - (spread + 0.06) * oz, 2)
     hold["eq"] = round(hold["eq"] + net, 2)
-    trades.append({"day": "", "side": "BUY" if pos["dir"] == 1 else "SELL",
+    trades.append({"day": iso, "side": "BUY" if pos["dir"] == 1 else "SELL",
                    "entry": round(pos["entry"], 2), "stop": round(pos["stop"], 2),
                    "target": round(pos["target"], 2), "exit_px": round(xpx, 2),
                    "reason": reason, "r": round(pos["R"], 2), "pnl_usd": net,
@@ -396,6 +396,58 @@ def sanity_ny(week_file, want_day):
             f"[journal 2025-10-17: SELL entry 4336.58 stop 4344.75 R 4.76 target exit 4283.19 +137.70]")
 
 
+# -------------------- cross-check vs the journal day candles --------------------
+def crosscheck_journal_day(asian_days, journal_path, want_day):
+    """Compare this pipeline's M1 candles with the journal's committed day file
+    (REAL same ticks, independent aggregation) — and evaluate the JOURNAL's own
+    candles to see which pipeline reproduces the recorded trade."""
+    try:
+        txt = open(journal_path).read()
+        j = json.loads(txt.split("export const DAY = ", 1)[1].rstrip().rstrip(";"))
+    except Exception as e:
+        return f"journal day file unavailable ({e})"
+    jc = j["candles"]
+    if not jc or jc[0].get("day") != want_day:
+        return f"journal day file is for {jc[0].get('day') if jc else '??'} — skip"
+    # research candles for that NY day: from the cached M1 of the ISO week
+    y, w, _ = date.fromisoformat(want_day).isocalendar()
+    fp = week_fp(y, w)
+    if not os.path.exists(fp):
+        return "week file missing"
+    g = pd.read_parquet(fp)
+    g.columns = ["emin", "open", "high", "low", "close"]
+    rows = []
+    for emin, o, h, lo, c in g.itertuples(index=False):
+        d = datetime.fromtimestamp(emin * 60, NY)
+        if d.date().isoformat() == want_day:
+            rows.append((d.hour * 60 + d.minute, o, h, lo, c))
+    rows.sort()
+    rmap = {m: (o, h, lo, c) for m, o, h, lo, c in rows}
+    diffs = []
+    for c in jc:
+        rr = rmap.get(c["minute"])
+        if rr:
+            diffs.append(max(abs(rr[0] - c["open"]), abs(rr[1] - c["high"]),
+                             abs(rr[2] - c["low"]), abs(rr[3] - c["close"])))
+    base = (f"overlap {len(diffs)}/{len(jc)} journal candles")
+    if diffs:
+        base += f" · max price diff {max(diffs):.2f} · mean {sum(diffs)/len(diffs):.3f}"
+    # evaluate the JOURNAL's own candles (exact recorded-pipeline data)
+    cs = [{"minute": c["minute"], "open": c["open"], "high": c["high"],
+           "low": c["low"], "close": c["close"]} for c in jc if 570 <= c["minute"] <= 960]
+    S.RANGE_MIN, S.ENTRY_END_MIN, S.EXIT_MIN = 570, 599, 960
+    cfg = StrategyConfig(); cfg.price = cs[0]["open"]
+    res = evaluate(cs, cfg)
+    p = res.get("position")
+    if p:
+        base += (f" · journal candles → {('BUY' if p['direction']==1 else 'SELL')} "
+                 f"entry {p['entry']:.2f} R {p['R']:.2f} {p['reason']} "
+                 f"[recorded: SELL entry 4336.58 R 4.76]")
+    else:
+        base += f" · journal candles → {res['state']}"
+    return base
+
+
 # ------------------------------- reporting -------------------------------
 def tbl(entries):
     out = ["| run | trades | WR | PF | net P&L | total R | avg R | maxDD | final equity |",
@@ -417,6 +469,10 @@ def main():
     y, w, _ = date(2025, 10, 17).isocalendar()
     sn = sanity_ny(week_fp(y, w), "2025-10-17")
     log(f"NY sanity on this pipeline: {sn}")
+    cc = crosscheck_journal_day(
+        asian, os.path.join(REPO, "gold-trader", "vercel-app", "js", "journal", "day-2025-10-17.js"),
+        "2025-10-17")
+    log(f"cross-check vs journal day candles: {cc}")
 
     orb_runs = []
     for x, sp in ((10, 0.45), (6, 0.45), (4, 0.45), (3, 0.45), (3, 0.80)):
