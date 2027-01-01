@@ -429,7 +429,38 @@ def crosscheck_journal_day(asian_days, journal_path, want_day):
         if rr:
             diffs.append(max(abs(rr[0] - c["open"]), abs(rr[1] - c["high"]),
                              abs(rr[2] - c["low"]), abs(rr[3] - c["close"])))
-    base = (f"overlap {len(diffs)}/{len(jc)} journal candles")
+    # GROUND TRUTH: raw-tick values for one minute, no pandas groupby at all
+    import gzip as _gz
+    import urllib.request as _u
+    _repo = "Touhid-HZ/xauusd-tick-data-2025"
+    _url = f"https://raw.githubusercontent.com/{_repo}/main/data/tick/XAUUSD_{y}_w{w:02d}.csv.gz"
+    _probe_min = 540              # 09:00 NY = 13:00 GMT on 2025-10-17 (EDT)
+    _want = "2025-10-17 13:00:"
+    _ticks = []
+    try:
+        _req = _u.Request(_url, headers=UA)
+        with _u.urlopen(_req, timeout=240) as _r:
+            _raw = _r.read()
+        with _gz.open(io.BytesIO(_raw), "rt") as _f:
+            _head = _f.readline().strip()
+            for _line in _f:
+                if _line.startswith(_want):
+                    _p = _line.split(",")
+                    _ticks.append(float(_p[2]))          # bid column
+        if _ticks:
+            _gt = (f"RAW TICKS {_want}xx: n={len(_ticks)} open={_ticks[0]:.2f} "
+                   f"high={max(_ticks):.2f} low={min(_ticks):.2f} close={_ticks[-1]:.2f}")
+        else:
+            _gt = f"RAW TICKS {_want}xx: none found (header {_head[:40]})"
+    except Exception as _e:
+        _gt = f"RAW TICKS probe failed: {type(_e).__name__} {str(_e)[:80]}"
+    _rc = rmap.get(_probe_min)                  # research candle at NY minute 540 (13:00 GMT)
+    base = (f"{_gt} · research M1 @09:00NY {tuple(round(x,2) for x in _rc) if _rc else None} · "
+            f"journal @09:00NY {tuple(round(c['open'],2) for c in jc[:1])} · "
+            f"pandas {pd.__version__} · ts_dtype_probe skipped")
+    base = base + (f" · overlap {len(diffs)}/{len(jc)} journal candles")
+    if diffs:
+        base += f" · max price diff {max(diffs):.2f} · mean {sum(diffs)/len(diffs):.3f}"
     if diffs:
         base += f" · max price diff {max(diffs):.2f} · mean {sum(diffs)/len(diffs):.3f}"
     # evaluate the JOURNAL's own candles (exact recorded-pipeline data)
