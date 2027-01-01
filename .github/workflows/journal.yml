@@ -1,6 +1,9 @@
 name: Journal
 on:
   workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["gold-trader/journal/**", ".github/workflows/journal.yml"]
 permissions:
   contents: write
 concurrency:
