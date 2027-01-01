@@ -1,0 +1,29 @@
+name: Journal
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: journal
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Regenerate backtest journal (unmodified engine over real PAXG 1m data)
+        run: python3 journal/run_journal.py
+
+      - name: Commit journal output
+        run: |
+          git config user.name "journal-bot"
+          git config user.email "journal-bot@users.noreply.github.com"
+          git add gold-trader/vercel-app/js/journal
+          if git diff --cached --quiet; then
+            echo "No journal changes."
+          else
+            git commit -m "journal: regenerate backtest trade journal (engine over real PAXG 1m)"
+            git push
+          fi
