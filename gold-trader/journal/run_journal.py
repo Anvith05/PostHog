@@ -39,13 +39,15 @@ OUT = os.path.join(ROOT, "gold-trader", "vercel-app", "js", "journal")
 CACHE = "/tmp/goldbt/dukas"
 DUKAS = "https://datafeed.dukascopy.com/datafeed/XAUUSD"
 BINANCE_US = "https://api.binance.us/api/v3/klines"
+BINANCE_VISION = "https://data-api.binance.vision/api/v3/klines"
+COINBASE = "https://api.exchange.coinbase.com/products/PAXG-USD/candles"
 MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
           "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"]
 WINDOW_START = date(2025, 1, 1)
 WINDOW_END = date(2026, 5, 31)
 CHART_MIN, CHART_MAX = 540, 1019   # 09:00 -> 16:59 NY context for the chart
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) journal-builder/1.0"}
-stats = {"dukas": 0, "binance": 0, "nodata": 0, "badpx": 0}
+stats = {"vision": 0, "coinbase": 0, "binanus": 0, "dukas": 0, "nodata": 0, "badpx": 0}
 
 
 def http_get(url, timeout=25):
@@ -98,19 +100,51 @@ def dukascopy_day(day):
     return out
 
 
-def binance_day(day):
+def klines_day(day, host, symbol, tag):
+    """Binance-style klines for one day (09:00–17:05 NY window)."""
     os.makedirs(CACHE, exist_ok=True)
-    fp = os.path.join(CACHE, f"paxgus-{day.isoformat()}.json")
+    fp = os.path.join(CACHE, f"{tag}-{day.isoformat()}.json")
     if os.path.exists(fp):
         with open(fp) as f:
             return json.load(f)
     start = int(datetime(day.year, day.month, day.day, 9, 0, tzinfo=NY).timestamp() * 1000)
     end = int(datetime(day.year, day.month, day.day, 17, 5, tzinfo=NY).timestamp() * 1000)
-    url = f"{BINANCE_US}?symbol=PAXGUSDT&interval=1m&startTime={start}&endTime={end}&limit=1000"
-    out = [[int(k[0]), float(k[1]), float(k[2]), float(k[3]), float(k[4])] for k in json.load(urllib.request.urlopen(url, timeout=10))]
+    url = f"{host}?symbol={symbol}&interval=1m&startTime={start}&endTime={end}&limit=1000"
+    raw = json.load(urllib.request.urlopen(url, timeout=12))
+    out = [[int(k[0]), float(k[1]), float(k[2]), float(k[3]), float(k[4])] for k in raw]
     with open(fp, "w") as f:
         json.dump(out, f)
     return out
+
+
+def coinbase_day(day):
+    """Coinbase Exchange PAXG-USD 1-minute candles (max 300 per request -> two)."""
+    os.makedirs(CACHE, exist_ok=True)
+    fp = os.path.join(CACHE, f"coinbase-{day.isoformat()}.json")
+    if os.path.exists(fp):
+        with open(fp) as f:
+            return json.load(f)
+    rows = []
+    for a, b in ((9, 13), (13, 17.2)):
+        s = datetime(day.year, day.month, day.day, 9, 0, tzinfo=NY) + timedelta(hours=a - 9)
+        e = datetime(day.year, day.month, day.day, 9, 0, tzinfo=NY) + timedelta(hours=b - 9, minutes=5)
+        url = f"{COINBASE}?granularity=60&start={s.isoformat()}&end={e.isoformat()}"
+        raw = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=12))
+        rows += [[int(k[0]) * 1000, float(k[3]), float(k[2]), float(k[1]), float(k[4])] for k in raw]
+    out = sorted(rows)
+    with open(fp, "w") as f:
+        json.dump(out, f)
+    return out
+
+
+def flat_ratio(rows):
+    """Share of session (09:30–16:00 NY) candles with high == low — a proxy for
+    stale/thin data (illiquid venue fills no-trade minutes flat)."""
+    cs = candles_from(rows, 570, 960)
+    if len(cs) < 100:
+        return 1.0
+    flat = sum(1 for c in cs if c["high"] == c["low"])
+    return flat / len(cs)
 
 
 def candles_from(rows, lo, hi):
@@ -126,46 +160,70 @@ def candles_from(rows, lo, hi):
     return cs
 
 
-def fetch_day(day, primary="dukas"):
-    """Real 1-minute rows for one day. Prefers the probed primary source
-    (Dukascopy XAU/USD or Binance.US PAXG/USDT). Rows: [epoch_ms, o, h, l, c]."""
-    sources = (dukascopy_day, binance_day) if primary == "dukas" else (binance_day, dukascopy_day)
-    for get in sources:
-        for attempt in range(2 if get is dukascopy_day else 1):
+SOURCES = {
+    "vision":   (lambda d: klines_day(d, BINANCE_VISION, "PAXGUSDT", "vision"), "vision"),
+    "coinbase": (coinbase_day, "coinbase"),
+    "binanus":  (lambda d: klines_day(d, BINANCE_US, "PAXGUSDT", "paxgus"), "binanus"),
+    "dukas":    (dukascopy_day, "dukas"),
+}
+
+
+def fetch_day(day, primary="vision"):
+    """Real 1-minute rows for one day, trying the probed primary first, then
+    the other probed-OK sources. Rows: [epoch_ms, open, high, low, close]."""
+    order = [primary] + [s for s in ("vision", "coinbase", "binanus", "dukas") if s != primary]
+    for name in order:
+        get, tag = SOURCES[name]
+        if name not in OK_SOURCES:
+            continue
+        for attempt in range(2):
             try:
                 rows = get(day)
                 if rows:
-                    stats["dukas" if get is dukascopy_day else "binance"] += 1
+                    fr = flat_ratio(rows)
+                    if fr > 0.8:
+                        print(f"  !! {name} {day}: {fr:.0%} flat session candles — stale data", flush=True)
+                        break
+                    stats[tag] += 1
                     return rows
                 break                        # empty / no session that day
             except Exception as e:
-                if attempt == (1 if get is dukascopy_day else 0):
-                    print(f"  !! {get.__name__} failed {day}: {type(e).__name__} {str(e)[:120]}", flush=True)
+                if attempt == 1:
+                    print(f"  !! {name} failed {day}: {type(e).__name__} {str(e)[:120]}", flush=True)
                 time.sleep(0.5)
     return None
 
 
+OK_SOURCES = []
+
+
 def probe_sources():
-    """Decide the primary source with a known-trading day (2025-01-02)."""
-    t0 = time.time()
-    try:
-        rows = dukascopy_day(date(2025, 1, 2))
-        if rows and 1000 < rows[0][1] < 10000:
-            print(f"::notice::source probe: Dukascopy OK ({len(rows)} candles, {time.time() - t0:.1f}s)", flush=True)
-            return "dukas"
-        print(f"::warning::Dukascopy probe returned no usable data ({time.time() - t0:.1f}s)", flush=True)
-    except Exception as e:
-        print(f"::warning::Dukascopy probe failed: {type(e).__name__} {str(e)[:150]}", flush=True)
-    t0 = time.time()
-    try:
-        rows = binance_day(date(2025, 1, 2))
-        if rows and 1000 < rows[0][1] < 10000:
-            print(f"::notice::source probe: Binance.US OK ({len(rows)} candles, {time.time() - t0:.1f}s)", flush=True)
-            return "binance"
-        print(f"::warning::Binance.US probe returned no usable data", flush=True)
-    except Exception as e:
-        print(f"::warning::Binance.US probe failed: {type(e).__name__} {str(e)[:150]}", flush=True)
-    return None
+    """Probe candidate sources with a known-trading day (2025-01-02) and REJECT
+    any whose data is degenerate (flat/stale candles). Picks the best primary."""
+    global OK_SOURCES
+    ranked = []
+    for name, (get, tag) in SOURCES.items():
+        if name == "dukas":
+            continue                      # Cloudflare-blocked from CI runners; keep for local runs
+        t0 = time.time()
+        try:
+            rows = get(date(2025, 1, 2))
+            if rows and 1000 < rows[0][1] < 10000:
+                fr = flat_ratio(rows)
+                px = [c for _, _, _, _, c in candles_from(rows, 570, 960)[:60]]
+                levels = len(set(px))
+                ok = fr < 0.5 and levels > 20
+                print(f"::{'notice' if ok else 'warning'}::probe {name}: {len(rows)} candles · "
+                      f"flat {fr:.0%} · {levels} distinct closes · {time.time() - t0:.1f}s", flush=True)
+                if ok:
+                    ranked.append((name, fr))
+            else:
+                print(f"::warning::probe {name}: no usable rows ({time.time() - t0:.1f}s)", flush=True)
+        except Exception as e:
+            print(f"::warning::probe {name} failed: {type(e).__name__} {str(e)[:130]}", flush=True)
+    ranked.sort(key=lambda x: x[1])
+    OK_SOURCES = [name for name, _ in ranked]
+    return OK_SOURCES[0] if OK_SOURCES else None
 
 
 def prefetch(days, primary, workers=8):
@@ -191,7 +249,7 @@ def run():
 
     primary = probe_sources()
     if not primary:
-        print("::error::both data sources unavailable from this runner — journal aborted", flush=True)
+        print("::error::no usable data source from this runner — journal aborted", flush=True)
         sys.exit(2)
     t_start = time.time()
     prefetch(days, primary)
@@ -248,8 +306,8 @@ def run():
 
     meta = {
         "generated": datetime.now(NY).isoformat(timespec="seconds"),
-        "source": "REAL market 1-minute data — Dukascopy XAU/USD institutional candles "
-                  "(primary), Binance.US PAXG/USDT klines (fallback)",
+        "source": "REAL market 1-minute data (PAXG/USDT or PAXG-USD tokenized spot gold) — "
+                  f"sources used this run: " + json.dumps({k: v for k, v in stats.items() if k in ("vision", "coinbase", "binanus", "dukas")}),
         "engine": "engine/strategy.py evaluate() — unmodified ORB rules, equity compounded like monitor.py",
         "baseEquity": 5000,
         "window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
