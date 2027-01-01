@@ -46,8 +46,17 @@ export class TerminalChart {
     if (this.legend) this.legend.innerHTML = TerminalChart.legendDefault();
     this.chart.subscribeCrosshairMove((p) => this.onCross(p));
     this.chart.timeScale().subscribeVisibleLogicalRangeChange(() => this.drawOverlay());
-    new ResizeObserver(() => this.resize()).observe(wrap);
-    document.addEventListener("page:shown", () => setTimeout(() => this.resize(), 30));
+    this._ro = new ResizeObserver(() => this.resize());
+    this._ro.observe(wrap);
+    this._onShown = () => setTimeout(() => this.resize(), 30);
+    document.addEventListener("page:shown", this._onShown);
+  }
+  destroy() {
+    try { this._ro.disconnect(); } catch {}
+    try { document.removeEventListener("page:shown", this._onShown); } catch {}
+    try { this.chart.remove(); } catch {}
+    if (this.canvas && this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
+    this._dead = true;
   }
   resize() {
     const w = this.wrap.clientWidth, h = this.wrap.clientHeight || 460;
