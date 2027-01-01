@@ -62,7 +62,7 @@ function renderOverview() {
 
   // sparkline (real closes)
   const sparkData = cs.slice(-150).map((c) => ({ time: Math.floor(Date.UTC(+c.day.slice(0, 4), +c.day.slice(5, 7) - 1, +c.day.slice(8, 10)) / 1000 + c.minute * 60), value: c.close }));
-  spark = makeLineChart($("ov-spark"), sparkData, "#e3b341", 150);
+  const spark = makeLineChart($("ov-spark"), sparkData, "#e3b341", 150);
 
   $("ov-setup").innerHTML = setupHTML(st);
   $("ov-account").innerHTML = accountHTML(st, stats);
@@ -80,8 +80,9 @@ function metricCard(label, value, sub, cls) {
 
 /* ============================= WORKSPACE ============================== */
 let terminal = null;
-let wsTf = prefs.chartTf || 1;
+let wsTf = 1; // set from prefs on first render (module init must not touch app.js during circular import)
 function renderWorkspace() {
+  wsTf = prefs.chartTf || wsTf;
   const st = store.state, cs = store.candles;
   const chartBox = $("ws-chart");
   if (!terminal) {

@@ -54,6 +54,7 @@ export class TerminalChart {
     if (w > 0 && h > 0) this.chart.applyOptions({ width: w, height: h });
     this.drawOverlay();
   }
+  static legendDefault() { return `<b>XAU/USD</b><span class="dim">· hover for OHLC</span>`; }
   fit() { this.chart.timeScale().fitContent(); }
 
   setTf(tf, candles) {
