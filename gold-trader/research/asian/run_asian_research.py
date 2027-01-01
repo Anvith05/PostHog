@@ -22,6 +22,8 @@ Outputs -> gold-trader/research/out/asian/:
 Run: python3 gold-trader/research/asian/run_asian_research.py
 """
 import bisect
+import gzip as _gzipmod
+import io as _iomod
 import json
 import os
 import sys
@@ -429,35 +431,36 @@ def crosscheck_journal_day(asian_days, journal_path, want_day):
         if rr:
             diffs.append(max(abs(rr[0] - c["open"]), abs(rr[1] - c["high"]),
                              abs(rr[2] - c["low"]), abs(rr[3] - c["close"])))
-    # GROUND TRUTH: raw-tick values for one minute, no pandas groupby at all
-    import gzip as _gz
+    # GROUND TRUTH: raw-tick values for exact minutes, no pandas groupby at all
     import urllib.request as _u
     _repo = "Touhid-HZ/xauusd-tick-data-2025"
     _url = f"https://raw.githubusercontent.com/{_repo}/main/data/tick/XAUUSD_{y}_w{w:02d}.csv.gz"
-    _probe_min = 540              # 09:00 NY = 13:00 GMT on 2025-10-17 (EDT)
-    _want = "2025-10-17 13:00:"
-    _ticks = []
+    _probes = {"09:00 NY (13:00 GMT)": "2025-10-17 13:00:", "09:30 NY (13:30 GMT)": "2025-10-17 13:30:"}
+    _gt = []
     try:
         _req = _u.Request(_url, headers=UA)
         with _u.urlopen(_req, timeout=240) as _r:
             _raw = _r.read()
-        with _gz.open(io.BytesIO(_raw), "rt") as _f:
+        with _gzipmod.open(_iomod.BytesIO(_raw), "rt") as _f:
             _head = _f.readline().strip()
+            _lines = {}
             for _line in _f:
-                if _line.startswith(_want):
-                    _p = _line.split(",")
-                    _ticks.append(float(_p[2]))          # bid column
-        if _ticks:
-            _gt = (f"RAW TICKS {_want}xx: n={len(_ticks)} open={_ticks[0]:.2f} "
-                   f"high={max(_ticks):.2f} low={min(_ticks):.2f} close={_ticks[-1]:.2f}")
-        else:
-            _gt = f"RAW TICKS {_want}xx: none found (header {_head[:40]})"
+                for _tag, _pref in _probes.items():
+                    if _line.startswith(_pref):
+                        _lines.setdefault(_tag, []).append(float(_line.split(",")[2]))   # bid
+        for _tag, _pref in _probes.items():
+            _t = _lines.get(_tag, [])
+            _gt.append(f"{_tag}: " + (f"n={len(_t)} o={_t[0]:.2f} h={max(_t):.2f} "
+                                       f"l={min(_t):.2f} c={_t[-1]:.2f}" if _t else "none"))
+        _gt = "RAW TICKS [" + " · ".join(_gt) + "]"
     except Exception as _e:
         _gt = f"RAW TICKS probe failed: {type(_e).__name__} {str(_e)[:80]}"
-    _rc = rmap.get(_probe_min)                  # research candle at NY minute 540 (13:00 GMT)
-    base = (f"{_gt} · research M1 @09:00NY {tuple(round(x,2) for x in _rc) if _rc else None} · "
+    _rc540 = rmap.get(540)                      # research candle at NY minute 540 (09:00 NY)
+    _rc570 = rmap.get(570)                      # research candle at NY minute 570 (09:30 NY)
+    base = (f"{_gt} · research M1 @09:00NY {tuple(round(x,2) for x in _rc540) if _rc540 else None} "
+            f"@09:30NY {tuple(round(x,2) for x in _rc570) if _rc570 else None} · "
             f"journal @09:00NY {tuple(round(c['open'],2) for c in jc[:1])} · "
-            f"pandas {pd.__version__} · ts_dtype_probe skipped")
+            f"pandas {pd.__version__}")
     base = base + (f" · overlap {len(diffs)}/{len(jc)} journal candles")
     if diffs:
         base += f" · max price diff {max(diffs):.2f} · mean {sum(diffs)/len(diffs):.3f}"
