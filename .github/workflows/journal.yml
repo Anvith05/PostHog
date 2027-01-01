@@ -16,7 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Regenerate backtest journal (unmodified engine over real minute data)
+      - name: Install pandas (tick aggregation)
+        run: pip install pandas --quiet
+
+      - name: Regenerate backtest journal (unmodified engine over real XAU/USD ticks)
         shell: bash
         run: python3 gold-trader/journal/run_journal.py 2>&1 | tee journal_run.log
 

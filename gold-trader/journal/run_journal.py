@@ -2,29 +2,34 @@
 """
 journal/run_journal.py — regenerate the BACKTEST trade journal.
 
-Re-runs the UNMODIFIED engine (engine/strategy.py evaluate()) over every
-NY trading day in the window on REAL market minute data, compounding equity
+Re-runs the UNMODIFIED engine (engine/strategy.py evaluate()) over every NY
+trading day in the window on REAL market minute data, compounding equity
 exactly like engine/monitor.py: equity += position.net_usd ; cfg.equity = equity.
 
-Data sources (tried in order, per day):
-  1. Dukascopy public datafeed — REAL XAU/USD 1-minute BID candles
-     (https://datafeed.dukascopy.com/datafeed/XAUUSD/.../BID_candles_min_1.bi5,
-      LZMA-compressed, one file per GMT day; instruments = institutional spot gold).
-  2. Binance.US PAXG/USDT 1-minute klines (tokenized spot gold) — fallback.
+PRIMARY data source: Touhid-HZ/xauusd-tick-data-2025 & -2026 (MIT) — REAL
+spot XAU/USD tick quotes from Dukascopy Bank SA, weekly gzip CSVs. The runner
+downloads the needed weeks, aggregates bid-side 1-minute OHLC, and evaluates
+each full session (09:30–16:00 NY, early closes skipped).
+
+Fallback sources (if the dataset is unreachable): Binance PAXG/USDT klines
+(data-api.binance.vision), Coinbase Exchange PAXG-USD, Binance.US PAXG/USDT
+(tokenized spot gold).
 
 Outputs (gold-trader/vercel-app/js/journal/):
   index.js      — JOURNAL: every engine trade + meta (loaded with the app)
   day-<date>.js — DAY: that session's candles (fetched on demand, per trade)
 
 Nothing is invented: a trade row exists only because evaluate() returned
-state=TRADED on real candles. Run:  python3 gold-trader/journal/run_journal.py
+state=TRADED on real candles.
+Run:  python3 gold-trader/journal/run_journal.py
 """
+import io
 import json
-import lzma
 import os
 import struct
 import sys
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -36,72 +41,131 @@ from engine.strategy import StrategyConfig, evaluate
 NY = ZoneInfo("America/New_York")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "gold-trader", "vercel-app", "js", "journal")
-CACHE = "/tmp/goldbt/dukas"
-DUKAS = "https://datafeed.dukascopy.com/datafeed/XAUUSD"
-BINANCE_US = "https://api.binance.us/api/v3/klines"
+CACHE = "/tmp/goldbt"
+M1 = os.path.join(CACHE, "m1")
+TICK_REPOS = {
+    2025: ("Touhid-HZ/xauusd-tick-data-2025", 53),
+    2026: ("Touhid-HZ/xauusd-tick-data-2026", 22),   # Jan–May window (w22 ends Jun 1)
+}
 BINANCE_VISION = "https://data-api.binance.vision/api/v3/klines"
+BINANCE_US = "https://api.binance.us/api/v3/klines"
 COINBASE = "https://api.exchange.coinbase.com/products/PAXG-USD/candles"
-MONTHS = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-          "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"]
 WINDOW_START = date(2025, 1, 1)
 WINDOW_END = date(2026, 5, 31)
 CHART_MIN, CHART_MAX = 540, 1019   # 09:00 -> 16:59 NY context for the chart
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) journal-builder/1.0"}
-stats = {"vision": 0, "coinbase": 0, "binanus": 0, "dukas": 0, "nodata": 0, "badpx": 0}
+stats = {"ticks": 0, "weeks": 0, "vision": 0, "coinbase": 0, "binanus": 0, "nodata": 0, "badpx": 0}
+T0 = time.time()
 
 
-def http_get(url, timeout=25):
+def log(msg, level="notice"):
+    print(f"::{level}::{msg}", flush=True)
+
+
+def _get(url, timeout=60):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
 
-def bi5_candles(raw, day):
-    """LZMA bi5 -> list of (utc_datetime, open, high, low, close).
-    Dukascopy m1 candle record: int32 seconds-offset, f32 open, f32 close,
-    f32 low, f32 high, f32 volume (note open/close/low/high order)."""
-    for fmt in (lzma.FORMAT_ALONE, lzma.FORMAT_AUTO):
+# ------------------------- dataset: tick -> minute OHLC ------------------------
+def iso_weeks(year, count):
+    return [(year, w) for w in range(1, count + 1)]
+
+
+def week_fp(year, wk):
+    return os.path.join(CACHE, f"tick-{year}-w{wk:02d}.csv.gz")
+
+
+def download_week(year, wk):
+    os.makedirs(CACHE, exist_ok=True)
+    fp = week_fp(year, wk)
+    if os.path.exists(fp) and os.path.getsize(fp) > 100_000:
+        return fp
+    repo = TICK_REPOS[year][0]
+    url = f"https://raw.githubusercontent.com/{repo}/main/data/tick/XAUUSD_{year}_w{wk:02d}.csv.gz"
+    for attempt in range(3):
         try:
-            data = lzma.decompress(raw, format=fmt)
-            break
-        except lzma.LZMAError:
-            data = None
-    if not data:
-        raise ValueError("bi5 decompress failed")
-    n = len(data) // 24
-    day0 = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
-    out = []
-    for i in range(n):
-        t, o, c, lo, hi, _v = struct.unpack_from(">ifffff", data, i * 24)
-        out.append((day0 + timedelta(seconds=t), float(o), float(hi), float(lo), float(c)))
+            raw = _get(url, timeout=180)
+            if len(raw) > 100_000:
+                with open(fp, "wb") as f:
+                    f.write(raw)
+                return fp
+        except Exception as e:
+            if attempt == 2:
+                log(f"week {year}-w{wk:02d} download failed: {type(e).__name__}", "warning")
+            time.sleep(1.5)
+    return None
+
+
+def week_minutes(fp):
+    """Aggregate one weekly tick file into bid-side 1-minute OHLC.
+    Returns {epoch_minute: [o, h, l, c]} (UTC minute buckets)."""
+    import pandas as pd
+    parts = []
+    for ch in pd.read_csv(fp, usecols=["timestamp", "bid"], compression="gzip",
+                          chunksize=2_500_000):
+        ts = pd.to_datetime(ch["timestamp"], format="%Y-%m-%d %H:%M:%S.%f", utc=True)
+        m = (ts.astype("int64") // 60_000_000_000).astype("int64")
+        parts.append(ch["bid"].groupby(m).agg(["first", "max", "min", "last"]))
+    g = pd.concat(parts).groupby(level=0).agg(
+        {"first": "first", "max": "max", "min": "min", "last": "last"})
+    return {int(k): [float(v["first"]), float(v["max"]), float(v["min"]), float(v["last"])]
+            for k, v in g.iterrows()}
+
+
+def bucket_days(minutes):
+    """UTC minute buckets -> {ny_date_iso: [[minute_ny, o, h, l, c], ...]}."""
+    out = {}
+    for emin, ohlc in minutes.items():
+        d = datetime.fromtimestamp(emin * 60, NY)
+        key = d.date().isoformat()
+        out.setdefault(key, []).append([d.hour * 60 + d.minute] + ohlc)
+    for v in out.values():
+        v.sort(key=lambda r: r[0])
     return out
 
 
-def dukascopy_day(day):
-    os.makedirs(CACHE, exist_ok=True)
-    fp = os.path.join(CACHE, f"xauusd-{day.isoformat()}.json")
+def build_m1_cache(window_days):
+    """Download + aggregate every week overlapping the window into M1/day files."""
+    need_weeks = {}
+    for day in window_days:
+        # NY sessions (09:30–16:00 = 14:30–21:00 UTC) live fully inside the day's ISO week file
+        y, w, _ = day.isocalendar()
+        if y in TICK_REPOS and 1 <= w <= TICK_REPOS[y][1]:
+            need_weeks[(y, w)] = True
+    todo = [(y, w) for (y, w) in sorted(need_weeks) if not (os.path.exists(week_fp(y, w)) and os.path.getsize(week_fp(y, w)) > 100_000)]
+    log(f"dataset: {len(need_weeks)} weeks needed · {len(todo)} to download")
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        got = list(ex.map(lambda x: download_week(*x), sorted(need_weeks)))
+    os.makedirs(M1, exist_ok=True)
+    n = 0
+    for (y, w) in sorted(need_weeks):
+        fp = week_fp(y, w)
+        if not (fp and os.path.exists(fp) and os.path.getsize(fp) > 100_000):
+            continue
+        days = bucket_days(week_minutes(fp))
+        for iso, rows in days.items():
+            with open(os.path.join(M1, f"{iso}.json"), "w") as f:
+                json.dump(rows, f, separators=(",", ":"))
+        stats["weeks"] += 1
+        stats["ticks"] = 0
+        n += 1
+        if n % 10 == 0:
+            log(f"aggregated {n} weeks · {time.time() - T0:.0f}s elapsed")
+    log(f"dataset ready: {stats['weeks']} weeks aggregated · {time.time() - T0:.0f}s elapsed")
+
+
+def m1_day(day):
+    fp = os.path.join(M1, f"{day.isoformat()}.json")
     if os.path.exists(fp):
         with open(fp) as f:
-            return json.load(f)
-    url = (f"{DUKAS}/{day.year}/{day.month - 1:02d}/{MONTHS[day.month - 1]}/"
-           f"{day.day:02d}/BID_candles_min_1.bi5")
-    try:
-        raw = http_get(url)
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 404):
-            return None                      # no trading / no file that day
-        raise
-    if not raw:
-        return None
-    candles = bi5_candles(raw, day)
-    out = [[int(c[0].timestamp() * 1000), c[1], c[2], c[3], c[4]] for c in candles]
-    with open(fp, "w") as f:
-        json.dump(out, f)
-    return out
+            return json.load(f)          # [[minute_ny, o, h, l, c], ...]
+    return None
 
 
+# --------------------------- fallback token sources ---------------------------
 def klines_day(day, host, symbol, tag):
-    """Binance-style klines for one day (09:00–17:05 NY window)."""
     os.makedirs(CACHE, exist_ok=True)
     fp = os.path.join(CACHE, f"{tag}-{day.isoformat()}.json")
     if os.path.exists(fp):
@@ -118,7 +182,6 @@ def klines_day(day, host, symbol, tag):
 
 
 def coinbase_day(day):
-    """Coinbase Exchange PAXG-USD 1-minute candles (max 300 per request -> two)."""
     os.makedirs(CACHE, exist_ok=True)
     fp = os.path.join(CACHE, f"coinbase-{day.isoformat()}.json")
     if os.path.exists(fp):
@@ -137,18 +200,8 @@ def coinbase_day(day):
     return out
 
 
-def flat_ratio(rows):
-    """Share of session (09:30–16:00 NY) candles with high == low — a proxy for
-    stale/thin data (illiquid venue fills no-trade minutes flat)."""
-    cs = candles_from(rows, 570, 960)
-    if len(cs) < 100:
-        return 1.0
-    flat = sum(1 for c in cs if c["high"] == c["low"])
-    return flat / len(cs)
-
-
 def candles_from(rows, lo, hi):
-    """source rows -> engine candles with NY minute-of-day in [lo, hi]."""
+    """rows [epoch_ms, o, h, l, c] -> engine candles, NY minute in [lo, hi]."""
     cs = []
     for ts, o, h, l, c in rows:
         d = datetime.fromtimestamp(ts / 1000, NY)
@@ -160,81 +213,50 @@ def candles_from(rows, lo, hi):
     return cs
 
 
-SOURCES = {
-    "vision":   (lambda d: klines_day(d, BINANCE_VISION, "PAXGUSDT", "vision"), "vision"),
-    "coinbase": (coinbase_day, "coinbase"),
-    "binanus":  (lambda d: klines_day(d, BINANCE_US, "PAXGUSDT", "paxgus"), "binanus"),
-    "dukas":    (dukascopy_day, "dukas"),
-}
+def flat_ratio(rows):
+    cs = candles_from(rows, 570, 960)
+    if len(cs) < 100:
+        return 1.0
+    flat = sum(1 for c in cs if c["high"] == c["low"])
+    return flat / len(cs)
 
 
-def fetch_day(day, primary="vision"):
-    """Real 1-minute rows for one day, trying the probed primary first, then
-    the other probed-OK sources. Rows: [epoch_ms, open, high, low, close]."""
-    order = [primary] + [s for s in ("vision", "coinbase", "binanus", "dukas") if s != primary]
-    for name in order:
-        get, tag = SOURCES[name]
-        if name not in OK_SOURCES:
-            continue
-        for attempt in range(2):
-            try:
-                rows = get(day)
-                if rows:
-                    fr = flat_ratio(rows)
-                    if fr > 0.8:
-                        print(f"  !! {name} {day}: {fr:.0%} flat session candles — stale data", flush=True)
-                        break
-                    stats[tag] += 1
-                    return rows
-                break                        # empty / no session that day
-            except Exception as e:
-                if attempt == 1:
-                    print(f"  !! {name} failed {day}: {type(e).__name__} {str(e)[:120]}", flush=True)
-                time.sleep(0.5)
+FALLBACKS = [
+    ("vision", lambda d: klines_day(d, BINANCE_VISION, "PAXGUSDT", "vision")),
+    ("coinbase", coinbase_day),
+    ("binanus", lambda d: klines_day(d, BINANCE_US, "PAXGUSDT", "paxgus")),
+]
+
+
+def fallback_day(day):
+    for name, get in FALLBACKS:
+        try:
+            rows = get(day)
+            if rows and flat_ratio(rows) <= 0.8:
+                stats[name] += 1
+                return rows
+        except Exception as e:
+            log(f"fallback {name} failed {day}: {type(e).__name__} {str(e)[:100]}", "warning")
     return None
 
 
-OK_SOURCES = []
+def source_day(day):
+    """Engine candles for one day: dataset M1 first, token-kline fallbacks second."""
+    rows = m1_day(day)
+    if rows:
+        cs = []
+        for m, o, h, l, c in rows:
+            if 540 <= m <= CHART_MAX:
+                cs.append({"day": day.isoformat(), "minute": m, "open": o, "high": h, "low": l, "close": c})
+        if len(cs):
+            return cs
+    frows = fallback_day(day)
+    if frows:
+        return candles_from(frows, 540, CHART_MAX)
+    return None
 
 
-def probe_sources():
-    """Probe candidate sources with a known-trading day (2025-01-02) and REJECT
-    any whose data is degenerate (flat/stale candles). Picks the best primary."""
-    global OK_SOURCES
-    ranked = []
-    for name, (get, tag) in SOURCES.items():
-        if name == "dukas":
-            continue                      # Cloudflare-blocked from CI runners; keep for local runs
-        t0 = time.time()
-        try:
-            rows = get(date(2025, 1, 2))
-            if rows and 1000 < rows[0][1] < 10000:
-                fr = flat_ratio(rows)
-                levels = len({c["close"] for c in candles_from(rows, 570, 960)[:60]})
-                ok = fr < 0.5 and levels > 20
-                print(f"::{'notice' if ok else 'warning'}::probe {name}: {len(rows)} candles · "
-                      f"flat {fr:.0%} · {levels} distinct closes · {time.time() - t0:.1f}s", flush=True)
-                if ok:
-                    ranked.append((name, fr))
-            else:
-                print(f"::warning::probe {name}: no usable rows ({time.time() - t0:.1f}s)", flush=True)
-        except Exception as e:
-            print(f"::warning::probe {name} failed: {type(e).__name__} {str(e)[:130]}", flush=True)
-    ranked.sort(key=lambda x: x[1])
-    OK_SOURCES = [name for name, _ in ranked]
-    return OK_SOURCES[0] if OK_SOURCES else None
-
-
-def prefetch(days, primary, workers=8):
-    """Parallel cache warm-up (fetch is IO-bound; evaluation stays sequential)."""
-    done = 0
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        for _ in ex.map(lambda d: fetch_day(d, primary), days):
-            done += 1
-            if done % 50 == 0:
-                print(f"::notice::fetched {done}/{len(days)} days · {stats}", flush=True)
-
-
+# --------------------------------- journal run ---------------------------------
 def run():
     equity = 5000.0
     trades, day_meta = [], {}
@@ -246,34 +268,25 @@ def run():
             days.append(d)
         d += timedelta(days=1)
 
-    primary = probe_sources()
-    if not primary:
-        print("::error::no usable data source from this runner — journal aborted", flush=True)
-        sys.exit(2)
-    t_start = time.time()
-    prefetch(days, primary)
+    build_m1_cache(days)
     partial = False
-
     for i, day in enumerate(days):
-        if time.time() - t_start > 2400:      # hard runtime guard (~40 min)
-            print("::warning::runtime guard hit — journaling what was cached", flush=True)
+        if time.time() - T0 > 2700:            # hard runtime guard (~45 min)
+            log("runtime guard hit — journaling what was cached", "warning")
             partial = True
             break
-        rows = fetch_day(day, primary)        # cache hit after prefetch
-        if not rows:
-            stats["nodata"] += 1
-            continue
-        cs_eval = candles_from(rows, 570, 960)          # engine window 09:30–16:00
+        cs_all = source_day(day)
+        cs_eval = [c for c in cs_all if 570 <= c["minute"] <= 960] if cs_all else []
         if len(cs_eval) < 380 or cs_eval[0]["minute"] > 572:
             stats["nodata"] += 1
-            continue
+            continue                           # holiday / early close / data gap
         if not (1000 < cs_eval[0]["open"] < 10000):
             stats["badpx"] += 1
-            print(f"  !! implausible price on {day}: {cs_eval[0]['open']}", flush=True)
+            log(f"implausible price on {day}: {cs_eval[0]['open']}", "warning")
             continue
         cfg = StrategyConfig()
         cfg.equity = equity
-        cfg.price = cs_eval[0]["open"]                 # real price for the margin cap
+        cfg.price = cs_eval[0]["open"]         # real price for the margin cap
         res = evaluate(cs_eval, cfg)
         st = res["state"]
         states[st] = states.get(st, 0) + 1
@@ -293,20 +306,20 @@ def run():
             })
             day_meta[day.isoformat()] = {"range_high": res.get("range_high"),
                                          "range_low": res.get("range_low")}
-            cs_chart = candles_from(rows, CHART_MIN, CHART_MAX)
             with open(os.path.join(OUT, f"day-{day.isoformat()}.js"), "w") as f:
-                f.write("/* Journal day candles — REAL market 1-minute data ("
-                        f"{src}), {day.isoformat()} NY session context. "
-                        "Generated by journal/run_journal.py. */\n"
-                        "export const DAY = " + json.dumps({"day": day.isoformat(), "candles": cs_chart},
+                f.write("/* Journal day candles — REAL spot XAU/USD 1-minute data (Dukascopy "
+                        f"tick quotes), {day.isoformat()} NY session context. Generated by "
+                        "gold-trader/journal/run_journal.py. */\n"
+                        "export const DAY = " + json.dumps({"day": day.isoformat(), "candles": cs_all},
                                                            separators=(",", ":")) + ";\n")
         if (i + 1) % 50 == 0:
-            print(f"::notice::evaluated {i + 1}/{len(days)} days · {len(trades)} trades · equity {equity:.2f} · {stats}", flush=True)
+            log(f"evaluated {i + 1}/{len(days)} days · {len(trades)} trades · equity {equity:.2f} · {stats}")
 
     meta = {
         "generated": datetime.now(NY).isoformat(timespec="seconds"),
-        "source": "REAL market 1-minute data (PAXG/USDT or PAXG-USD tokenized spot gold) — "
-                  f"sources used this run: " + json.dumps({k: v for k, v in stats.items() if k in ("vision", "coinbase", "binanus", "dukas")}),
+        "source": "REAL spot XAU/USD 1-minute bid candles aggregated from Dukascopy tick "
+                  "quotes (Touhid-HZ/xauusd-tick-data-2025 & -2026, MIT license); token-gold "
+                  "kline fallbacks if a week was missing",
         "engine": "engine/strategy.py evaluate() — unmodified ORB rules, equity compounded like monitor.py",
         "baseEquity": 5000,
         "window": [WINDOW_START.isoformat(), WINDOW_END.isoformat()],
@@ -317,25 +330,25 @@ def run():
     with open(os.path.join(OUT, "index.js"), "w") as f:
         f.write("/* =====================================================================\n"
                 "   journal/index.js — BACKTEST trade journal. Every row is a trade the\n"
-                "   UNMODIFIED engine (engine/strategy.py evaluate()) took on real\n"
-                "   market minute data (Dukascopy XAU/USD; Binance.US PAXG/USDT fallback),\n"
-                "   equity compounded from $5,000 at 1% risk exactly like monitor.py.\n"
-                "   Nothing synthetic. Regenerate with: python3 journal/run_journal.py\n"
+                "   UNMODIFIED engine (engine/strategy.py evaluate()) took on REAL spot\n"
+                "   XAU/USD 1-minute data (Dukascopy ticks aggregated to M1), equity\n"
+                "   compounded from $5,000 at 1% risk exactly like engine/monitor.py.\n"
+                "   Nothing synthetic. Regenerate with:\n"
+                "     python3 gold-trader/journal/run_journal.py\n"
                 "   ===================================================================== */\n"
                 "export const JOURNAL = " + json.dumps({**meta, "trades": trades, "days": day_meta},
                                                        separators=(",", ":")) + ";\n")
-    print(f"\nJOURNAL: {len(trades)} trades over {len(days)} trading days · final equity {equity:.2f}", flush=True)
-    print(f"sources: {stats}", flush=True)
+    log(f"JOURNAL: {len(trades)} trades over {len(days)} trading days · final equity {equity:.2f}")
+    log(f"sources: {stats}")
     for k, v in sorted(states.items()):
-        print(f"  {k}: {v}", flush=True)
+        log(f"state {k}: {v}")
     return trades
 
 
 def sanity_check(trades):
     """Compare replayed real-data trades against the engine's recorded FTMO-era
-    validation trades for the same replay days — different feed, so prices will
-    differ slightly; the point is order-of-magnitude agreement (similar trade
-    days, sides and R sizes). Prints the comparison; gates on volume."""
+    validation trades — same instrument (spot XAU/USD), different feed, so exact
+    prices differ; we check trade days + sides, and gate on journal volume."""
     known = {  # day -> (side, R) recorded by the engine on FTMO XAU/USD data
         "2025-10-17": ("SELL", 7.89), "2026-02-02": ("BUY", 18.13),
         "2026-02-04": ("SELL", 26.1), "2026-03-03": ("SELL", 21.41),
@@ -349,14 +362,14 @@ def sanity_check(trades):
             hit += 1
             if t["side"] == side:
                 side_ok += 1
-            print(f"  check {day}: journal {t['side']} R {t['r']} vs FTMO {side} R {r}", flush=True)
-    print(f"sanity: journal hit {hit}/6 known days, side match {side_ok}/6", flush=True)
-    return len(trades) >= 40
+            log(f"check {day}: journal {t['side']} R {t['r']} vs FTMO {side} R {r}")
+    log(f"sanity: journal hit {hit}/6 known days, side match {side_ok}/6")
+    return len(trades) >= 40 and hit >= 3 and side_ok >= 2
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     trades = run()
     ok = sanity_check(trades)
-    print("SANITY", "PASS" if ok else "FAIL", flush=True)
+    log(f"SANITY {'PASS' if ok else 'FAIL'}")
     sys.exit(0 if ok else 1)
