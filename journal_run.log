@@ -1,32 +1,28 @@
 ::notice::dataset: 74 weeks needed · 74 to download
-::notice::aggregated 10 weeks · 10s elapsed
-::notice::aggregated 20 weeks · 17s elapsed
-::notice::aggregated 30 weeks · 23s elapsed
-::notice::aggregated 40 weeks · 29s elapsed
-::notice::aggregated 50 weeks · 38s elapsed
-::notice::aggregated 60 weeks · 48s elapsed
-::notice::aggregated 70 weeks · 58s elapsed
-::notice::dataset ready: 74 weeks aggregated · 62s elapsed
-::notice::evaluated 50/368 days · 1 trades · equity 4939.97 · {'ticks': 0, 'weeks': 74, 'vision': 50, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 100/368 days · 2 trades · equity 4883.65 · {'ticks': 0, 'weeks': 74, 'vision': 100, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 150/368 days · 2 trades · equity 4883.65 · {'ticks': 0, 'weeks': 74, 'vision': 150, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 200/368 days · 3 trades · equity 4841.89 · {'ticks': 0, 'weeks': 74, 'vision': 200, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 250/368 days · 11 trades · equity 5191.70 · {'ticks': 0, 'weeks': 74, 'vision': 250, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 300/368 days · 33 trades · equity 5292.62 · {'ticks': 0, 'weeks': 74, 'vision': 300, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::evaluated 350/368 days · 49 trades · equity 5787.55 · {'ticks': 0, 'weeks': 74, 'vision': 350, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::JOURNAL: 50 trades over 368 trading days · final equity 5952.61
-::notice::sources: {'ticks': 0, 'weeks': 74, 'vision': 368, 'coinbase': 0, 'binanus': 0, 'nodata': 0, 'badpx': 0}
-::notice::state DAY_DEAD: 6
-::notice::state ORDER_CANCELLED: 8
-::notice::state ORDER_REJECTED: 3
-::notice::state SKIPPED_BAD_CANDLE: 11
-::notice::state SKIPPED_BOTH_BREAK: 7
-::notice::state SKIPPED_FILTER: 283
-::notice::state TRADED: 50
-::notice::check 2025-10-17: journal SELL R 4.76 vs FTMO SELL R 7.89
-::notice::check 2026-02-02: journal BUY R 17.29 vs FTMO BUY R 18.13
-::notice::check 2026-02-04: journal SELL R 26.95 vs FTMO SELL R 26.1
-::notice::check 2026-03-03: journal SELL R 19.95 vs FTMO SELL R 21.41
-::notice::check 2026-04-07: journal SELL R 6.79 vs FTMO SELL R 8.65
-::notice::sanity: journal hit 5/6 known days, side match 5/6
-::notice::SANITY PASS
+::notice::aggregated 10 weeks · 12s elapsed
+::notice::aggregated 20 weeks · 20s elapsed
+::notice::aggregated 30 weeks · 26s elapsed
+::notice::aggregated 40 weeks · 33s elapsed
+::notice::aggregated 50 weeks · 44s elapsed
+::notice::aggregated 60 weeks · 54s elapsed
+::notice::aggregated 70 weeks · 65s elapsed
+::notice::dataset ready: 74 weeks aggregated · 69s elapsed
+::notice::tick-derived days usable: 365/368
+::notice::evaluated 50/368 days · 0 trades · equity 5000.00 · {'ticks': 0, 'weeks': 74, 'vision': 11, 'coinbase': 0, 'binanus': 0, 'nodata': 2, 'badpx': 0, 'tickdays': 50}
+::notice::evaluated 100/368 days · 5 trades · equity 4918.64 · {'ticks': 0, 'weeks': 74, 'vision': 22, 'coinbase': 0, 'binanus': 0, 'nodata': 2, 'badpx': 0, 'tickdays': 99}
+::notice::evaluated 150/368 days · 5 trades · equity 4918.64 · {'ticks': 0, 'weeks': 74, 'vision': 32, 'coinbase': 0, 'binanus': 0, 'nodata': 5, 'badpx': 0, 'tickdays': 149}
+::notice::evaluated 200/368 days · 7 trades · equity 4822.84 · {'ticks': 0, 'weeks': 74, 'vision': 42, 'coinbase': 0, 'binanus': 0, 'nodata': 6, 'badpx': 0, 'tickdays': 199}
+::notice::evaluated 250/368 days · 24 trades · equity 5050.74 · {'ticks': 0, 'weeks': 74, 'vision': 52, 'coinbase': 0, 'binanus': 0, 'nodata': 8, 'badpx': 0, 'tickdays': 249}
+::notice::evaluated 300/368 days · 55 trades · equity 5473.98 · {'ticks': 0, 'weeks': 74, 'vision': 63, 'coinbase': 0, 'binanus': 0, 'nodata': 11, 'badpx': 0, 'tickdays': 298}
+::notice::evaluated 350/368 days · 79 trades · equity 6390.53 · {'ticks': 0, 'weeks': 74, 'vision': 74, 'coinbase': 0, 'binanus': 0, 'nodata': 11, 'badpx': 0, 'tickdays': 347}
+::notice::JOURNAL: 86 trades over 368 trading days · final equity 6615.48
+::notice::sources: {'ticks': 0, 'weeks': 74, 'vision': 78, 'coinbase': 0, 'binanus': 0, 'nodata': 12, 'badpx': 0, 'tickdays': 365}
+::notice::state DAY_DEAD: 13
+::notice::state ORDER_CANCELLED: 9
+::notice::state ORDER_REJECTED: 1
+::notice::state SKIPPED_BAD_CANDLE: 1
+::notice::state SKIPPED_BOTH_BREAK: 6
+::notice::state SKIPPED_FILTER: 240
+::notice::state TRADED: 86
+::error::instrument identity check FAILED — 2025-10-17 trade {'day': '2025-10-17', 'side': 'SELL', 'entry': 4306.26, 'stop': 4314.61, 'target': 4281.24, 'exit_px': 4281.24, 'reason': 'target', 'r': 8.34, 'pnl_usd': 122.55, 'oz': 5, 'equity_after': 5014.23, 'range_high': 4316.715, 'range_low': 4310.625, 'confirm_min': 571, 'fill_min': 572, 'exit_min': 575, 'state': 'TRADED'} does not match the raw-tick-verified SELL 4336.58 (data is not Dukascopy spot XAU/USD)
+::notice::SANITY FAIL
