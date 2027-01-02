@@ -1,0 +1,40 @@
+::notice::dataset: 0/159 weeks already processed · 159 to fetch
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 6s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 15s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 22s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 31s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 39s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 51s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 62s
+::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
+::notice::loading M1 + features
+::notice::regime probs ready (train bars 35151)
+::notice::ready (80s)
+::notice::TREND variant WF: 9 variants x 8 quarters x 40 trials
+::notice::TREND-WF base           n=140 WR=47.86% PF=1.494 RR=1.628 sumR=27.26 quarters+=7/8 qualifies=False
+::notice::TREND-WF session        n=144 WR=50.0% PF=1.205 RR=1.205 sumR=9.17 quarters+=5/8 qualifies=False
+::notice::TREND-WF gate45         n=129 WR=48.06% PF=1.478 RR=1.597 sumR=23.83 quarters+=5/8 qualifies=False
+::notice::TREND-WF trail10        n=183 WR=52.46% PF=1.126 RR=1.02 sumR=7.91 quarters+=4/8 qualifies=False
+::notice::TREND-WF trail15        n=141 WR=47.52% PF=1.024 RR=1.131 sumR=1.39 quarters+=5/8 qualifies=False
+::notice::TREND-WF rr20           n=168 WR=50.6% PF=1.486 RR=1.451 sumR=33.72 quarters+=8/8 qualifies=False
+::notice::TREND-WF rr30           n=227 WR=45.37% PF=1.363 RR=1.641 sumR=39.44 quarters+=6/8 qualifies=False
+::notice::TREND-WF sess_gate      n=123 WR=39.02% PF=0.692 RR=1.082 sumR=-11.6 quarters+=3/8 qualifies=False
+::notice::TREND-WF sess_trail15   n=192 WR=46.35% PF=0.97 RR=1.123 sumR=-1.87 quarters+=5/8 qualifies=False
+::notice::TREND qualifying variants: [] · competition uses 'base'
+::notice::family qualification (Phase4 WF bars): {'RANGE': False, 'HIGH_VOL': False, 'LOW_VOL': False, 'TREND': False}
+::notice::sensitivity around WF-median params
+::notice::plateau TREND (WF params): 0.846
+::notice::plateau RANGE (WF params): 0.0
+::notice::plateau HIGH_VOL (WF params): 0.981
+::notice::plateau LOW_VOL (WF params): 0.0
+::notice::competition[ALL4]: candidates=1384 executed=386 WR=41.71% PF=1.015 sumR=3.04
+::error::COMP ALL4: n=386 wr=41.71 pf_r=1.015 rr=1.418 sum_r=3.04 exp_r=0.0079 maxdd_r=20.08
+::notice::competition[ALL4_NOREGIME]: candidates=1984 executed=428 WR=41.59% PF=1.026 sumR=5.91
+::error::COMP ALL4_NOREGIME: n=428 wr=41.59 pf_r=1.026 rr=1.441 sum_r=5.91 exp_r=0.0138 maxdd_r=25.92
+::notice::ALL4 dispositions: {'rejected_position_busy': 296, 'rejected_daily_limit': 702, 'EXECUTED': 386}
+::notice::Monte Carlo + cost scenarios
+::notice::breakdown tables
+::notice::integrity checks: {'ALL4_max1_per_day': True, 'ALL4_no_overlap': True, 'ALL4_causal_entries': True, 'ALL4_executed_eq_selected': True}
+::notice::writing exports
+::notice::pdf generation skipped (FPDFException: Not enough horizontal space to render a single character) — html is authoritative
+::notice::phase5 done in 176s · checks={'ALL4_max1_per_day': True, 'ALL4_no_overlap': True, 'ALL4_causal_entries': True, 'ALL4_executed_eq_selected': True}

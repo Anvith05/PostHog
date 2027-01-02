@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Phase 5 Final Report</title><style>body{font-family:system-ui,Arial,sans-serif;margin:40px;color:#111}table{border-collapse:collapse;margin:12px 0}th,td{border:1px solid #999;padding:4px 8px;font-size:13px}th{background:#eee}h1{font-size:22px}h2{font-size:17px;margin-top:28px}</style></head><body><h1>Phase 5 — Final walk-forward validation &amp; integrated competition</h1>
+<p>Data: Dukascopy XAU/USD bid+ask ticks, 2024-01-01 → 2026-12-24 (Phase-1 verified, 99.0% day coverage).
+Costs: real ask/bid fills + $0.05/oz slippage/side + $0.06/oz commission, 1% risk compounding.
+Day boundary: GMT (UTC). <b>Holdout honesty:</b> 2026 was inspected in Phases 3–4; Phase-5 selection is
+walk-forward (never uses a quarter before trading it) and variants were pre-registered, but no period in
+this dataset is pristine — read WF results as confirmatory, not virgin holdout.</p>
+<h2>Qualification (spec bars: WR≥50%, RR≥2.0, PF≥1.5, positive, ≥5/8 quarters positive)</h2>
+<p>Qualifying strategies: <b>NONE</b> (TREND variant). best_four_strategies.json
+contains only genuinely qualifying entries (0).</p>
+<h2>Individual strategies (walk-forward OOS)</h2>
+<table><tr><th>family</th><th>config</th><th>n</th><th>WR%</th><th>PF</th><th>RR</th><th>sumR</th><th>qual</th></tr><tr><td>RANGE</td><td>phase4_wf_median</td><td>434</td><td>42.4</td><td>0.877</td><td>1.192</td><td>-30.1</td><td>-</td></tr><tr><td>HIGH_VOL</td><td>phase4_wf_median</td><td>199</td><td>36.18</td><td>0.996</td><td>1.758</td><td>-0.42</td><td>-</td></tr><tr><td>LOW_VOL</td><td>phase4_wf_median</td><td>115</td><td>31.3</td><td>0.664</td><td>1.457</td><td>-21.87</td><td>-</td></tr><tr><td>TREND</td><td>base_phase4_wf</td><td>140</td><td>47.86</td><td>1.494</td><td>1.628</td><td>27.26</td><td>-</td></tr></table>
+<h2>TREND variant walk-forward (pre-registered)</h2>
+<table><tr><th>variant</th><th>n</th><th>WR%</th><th>PF</th><th>RR</th><th>sumR</th><th>quarters+</th><th>qual</th></tr><tr><td>base</td><td>140</td><td>47.86</td><td>1.494</td><td>1.628</td><td>27.26</td><td>7</td><td>-</td></tr><tr><td>session</td><td>144</td><td>50.0</td><td>1.205</td><td>1.205</td><td>9.17</td><td>5</td><td>-</td></tr><tr><td>gate45</td><td>129</td><td>48.06</td><td>1.478</td><td>1.597</td><td>23.83</td><td>5</td><td>-</td></tr><tr><td>trail10</td><td>183</td><td>52.46</td><td>1.126</td><td>1.02</td><td>7.91</td><td>4</td><td>-</td></tr><tr><td>trail15</td><td>141</td><td>47.52</td><td>1.024</td><td>1.131</td><td>1.39</td><td>5</td><td>-</td></tr><tr><td>rr20</td><td>168</td><td>50.6</td><td>1.486</td><td>1.451</td><td>33.72</td><td>8</td><td>-</td></tr><tr><td>rr30</td><td>227</td><td>45.37</td><td>1.363</td><td>1.641</td><td>39.44</td><td>6</td><td>-</td></tr><tr><td>sess_gate</td><td>123</td><td>39.02</td><td>0.692</td><td>1.082</td><td>-11.6</td><td>3</td><td>-</td></tr><tr><td>sess_trail15</td><td>192</td><td>46.35</td><td>0.97</td><td>1.123</td><td>-1.87</td><td>5</td><td>-</td></tr></table>
+<h2>Integrated competition (1 trade/day max, chronological replay)</h2>
+<table><tr><th>system</th><th>candidates</th><th>executed</th><th>WR%</th><th>PF</th><th>RR</th><th>sumR</th><th>maxDD_R</th></tr><tr><td>ALL4 (with regime gates)</td><td>1384</td><td>386</td><td>41.71</td><td>1.015</td><td>1.418</td><td>3.04</td><td>20.08</td></tr><tr><td>ALL4_NOREGIME (gates off)</td><td>1984</td><td>428</td><td>41.59</td><td>1.026</td><td>1.441</td><td>5.91</td><td>25.92</td></tr></table>
+<p>ALL4 dispositions: {&quot;rejected_position_busy&quot;: 296, &quot;rejected_daily_limit&quot;: 702, &quot;EXECUTED&quot;: 386} across
+386 signal-days.</p>
+<h2>Robustness (perturbation plateaus, Monte Carlo, cost stress)</h2>
+<table><tr><th>type</th><th>name</th><th>plateau</th><th>P(&gt;0) blocks</th><th>sumR</th><th>PF</th><th>qual</th></tr><tr><td>perturbation_plateau</td><td>TREND</td><td>0.846</td><td></td><td></td><td></td><td></td></tr><tr><td>perturbation_plateau</td><td>RANGE</td><td>0.0</td><td></td><td></td><td></td><td></td></tr><tr><td>perturbation_plateau</td><td>HIGH_VOL</td><td>0.981</td><td></td><td></td><td></td><td></td></tr><tr><td>perturbation_plateau</td><td>LOW_VOL</td><td>0.0</td><td></td><td></td><td></td><td></td></tr><tr><td>montecarlo</td><td>ALL4</td><td></td><td>0.556</td><td></td><td></td><td></td></tr><tr><td>cost_stress</td><td>ALL4_slip0.1</td><td></td><td></td><td>-0.4</td><td>0.998</td><td></td></tr><tr><td>cost_stress</td><td>ALL4_slip0.15</td><td></td><td></td><td>-3.9</td><td>0.981</td><td></td></tr></table>
+<h2>Integrity checks</h2>
+<table><tr><th>check</th><th>result</th></tr><tr><td>ALL4_max1_per_day</td><td>PASS</td></tr><tr><td>ALL4_no_overlap</td><td>PASS</td></tr><tr><td>ALL4_causal_entries</td><td>PASS</td></tr><tr><td>ALL4_executed_eq_selected</td><td>PASS</td></tr></table>
+<h2>Limitations &amp; approximations</h2>
+<ul>
+<li>2026 quarters inspected in earlier phases — WF-confirmatory, not pristine holdout.</li>
+<li>Competition ranking weights fixed a priori (2.0·trailing_expR + 1.0·regime_prob + 0.5·setup);
+online greedy within each fill moment (no end-of-day lookahead).</li>
+<li>15m decision bars; fills at next M1 open; stop-first within minute and within candle ties.</li>
+<li>No volume/order-book data exists in tick files; tick counts only.</li>
+<li>Quarterly param selection inside WF is itself a mild multiple-comparison across 9 TREND variants;
+reported transparently — all variant results are in robustness_results.csv.</li>
+</ul>
+<h2>Exports</h2>
+<p>strategy_results.csv · integrated_daily_trade_log.csv · monthly_performance.csv ·
+yearly_performance.csv · session_performance.csv · weekday_performance.csv ·
+hourly_performance.csv · robustness_results.csv · best_four_strategies.json ·
+phase5_final_report.html/.pdf (this file)</p></body></html>

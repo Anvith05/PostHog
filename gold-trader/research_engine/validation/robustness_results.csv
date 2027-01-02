@@ -1,0 +1,17 @@
+type,name,n,wr,pf_r,realized_rr,exp_r,sum_r,qualifies,plateau,n_perturbations,p_total_positive_iid,p_total_positive_blocks,totalR_p05_blocks,totalR_p95_blocks,maxddR_p95_blocks
+trend_variant_wf,base,140,47.86,1.494,1.628,0.1947,27.26,False,,,,,,,
+trend_variant_wf,session,144,50.0,1.205,1.205,0.0637,9.17,False,,,,,,,
+trend_variant_wf,gate45,129,48.06,1.478,1.597,0.1847,23.83,False,,,,,,,
+trend_variant_wf,trail10,183,52.46,1.126,1.02,0.0432,7.91,False,,,,,,,
+trend_variant_wf,trail15,141,47.52,1.024,1.131,0.0098,1.39,False,,,,,,,
+trend_variant_wf,rr20,168,50.6,1.486,1.451,0.2007,33.72,False,,,,,,,
+trend_variant_wf,rr30,227,45.37,1.363,1.641,0.1738,39.44,False,,,,,,,
+trend_variant_wf,sess_gate,123,39.02,0.692,1.082,-0.0943,-11.6,False,,,,,,,
+trend_variant_wf,sess_trail15,192,46.35,0.97,1.123,-0.0098,-1.87,False,,,,,,,
+perturbation_plateau,TREND,,,,,,,,0.846,52,,,,,
+perturbation_plateau,RANGE,,,,,,,,0.0,62,,,,,
+perturbation_plateau,HIGH_VOL,,,,,,,,0.981,52,,,,,
+perturbation_plateau,LOW_VOL,,,,,,,,0.0,57,,,,,
+montecarlo,ALL4,,,,,,,,,,0.539,0.556,-30.5,36.5,42.5
+cost_stress,ALL4_slip0.1,386,41.5,0.998,,,-0.4,,,,,,,,
+cost_stress,ALL4_slip0.15,386,41.5,0.981,,,-3.9,,,,,,,,

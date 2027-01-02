@@ -1,0 +1,12 @@
+{
+ "generated_utc": "2027-01-02T12:08:19Z",
+ "data": "Dukascopy XAU/USD bid+ask ticks 2024-01-01..2026-12-24 (Phase 1 verified)",
+ "engine": {
+  "slippage_per_side": 0.05,
+  "commission_per_oz": 0.06,
+  "risk_pct_per_trade": 0.01,
+  "day_boundary": "GMT (UTC) calendar day",
+  "execution": "15m-signal market fills at next M1 ask/bid; stop-first"
+ },
+ "strategies": []
+}
