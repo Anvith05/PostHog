@@ -155,19 +155,45 @@ def run_backtest(m1, signals, cfg=None):
         if ei <= fi:
             ei = fi + 1
         ei = min(ei, m1.n)
-        if side > 0:
-            si = _first(m1.bl[fi:ei] <= stop)
-            ti = _first(m1.bh[fi:ei] >= target)
-        else:
-            si = _first(m1.bh[fi:ei] >= stop)
-            ti = _first(m1.bl[fi:ei] <= target)
-        if si is not None and (ti is None or si <= ti):
-            exit_px, reason, exit_ts = stop, "stop", int(m1.ts[fi + si]) + 60
-        elif ti is not None:
-            exit_px, reason, exit_ts = target, "target", int(m1.ts[fi + ti]) + 60
-        else:
-            exit_px, reason = float(m1.bc[ei - 1]), "time"
-            exit_ts = int(m1.ts[ei - 1]) + 60
+        exit_px = reason = exit_ts = None
+        bsec = s.get("bucket_sec")
+        if bsec and s["entry_type"] == "limit":
+            # Candle semantics (reference): scan aligned buckets from the
+            # ENTRY bucket start; per bucket stop-first on the whole candle
+            # (including minutes before the touch minute), as the original.
+            b0 = m1.idx_at((entry_ts // bsec) * bsec)
+            while b0 < ei and exit_px is None:
+                b1 = min(m1.idx_at(((int(m1.ts[b0]) // bsec) + 1) * bsec), ei)
+                if b1 <= b0:
+                    b1 = b0 + 1
+                if side > 0:
+                    si = _first(m1.bl[b0:b1] <= stop)
+                    ti = _first(m1.bh[b0:b1] >= target)
+                else:
+                    si = _first(m1.bh[b0:b1] >= stop)
+                    ti = _first(m1.bl[b0:b1] <= target)
+                if si is not None:
+                    exit_px, reason, exit_ts = stop, "stop", int(m1.ts[b0 + si]) + 60
+                elif ti is not None:
+                    exit_px, reason, exit_ts = target, "target", int(m1.ts[b0 + ti]) + 60
+                b0 = b1
+            if exit_px is None:
+                exit_px, reason = float(m1.bc[ei - 1]), "time"
+                exit_ts = int(m1.ts[ei - 1]) + 60
+        if exit_px is None:
+            if side > 0:
+                si = _first(m1.bl[fi:ei] <= stop)
+                ti = _first(m1.bh[fi:ei] >= target)
+            else:
+                si = _first(m1.bh[fi:ei] >= stop)
+                ti = _first(m1.bl[fi:ei] <= target)
+            if si is not None and (ti is None or si <= ti):
+                exit_px, reason, exit_ts = stop, "stop", int(m1.ts[fi + si]) + 60
+            elif ti is not None:
+                exit_px, reason, exit_ts = target, "target", int(m1.ts[fi + ti]) + 60
+            else:
+                exit_px, reason = float(m1.bc[ei - 1]), "time"
+                exit_ts = int(m1.ts[ei - 1]) + 60
         # ---- economics ----
         slip = cfg.slippage
         entry_eff = entry_px + side * slip

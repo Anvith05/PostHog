@@ -118,10 +118,10 @@ def main():
         from datetime import datetime, timezone
         orig = json.load(open(orig_path))
         def ko(t):
-            return (t["day"], t["side"], round(float(t["entry"]), 1))
+            return (t["day"], t["side"], int(float(t["entry"]) + 0.5))
         def kn(t):
             d = datetime.fromtimestamp(int(t["entry_ts"]), timezone.utc).date().isoformat()
-            return (d, t["side"], round(float(t["entry"]), 1))
+            return (d, t["side"], int(float(t["entry"]) + 0.5))
         O = {ko(t): t for t in orig}
         N = {kn(t): t for t in trades}
         lines = []
