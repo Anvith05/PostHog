@@ -1,5 +1,5 @@
 ::notice::dataset: 0/75 weeks cached · 75 to fetch
-::notice::dataset ready: 75/75 weeks · 36s
+::notice::dataset ready: 75/75 weeks · 37s
 ::notice::loaded 366 GMT weekdays · 00:00-08:30 GMT M1
 ::notice::NY sanity on this pipeline: SELL entry 4306.26 stop 4314.61 R 8.34 exit target 4281.24 pnl 122.55 [journal 2025-10-17: SELL entry 4336.58 stop 4344.75 R 4.76 target exit 4283.19 +137.70]
 ::notice::cross-check vs journal day candles: RAW TICKS opens — Oct15:13h: o=4190.41 · Oct15:15h: o=4199.82 · Oct15:17h: o=4198.74 · Oct15:19h: o=4200.45 · Oct16:13h: o=4235.82 · Oct16:15h: o=4263.06 · Oct16:17h: o=4282.48 · Oct16:19h: o=4290.53 · Oct17:13h: o=4314.35 · Oct17:15h: o=4248.64 · Oct17:17h: o=4204.55 · Oct17:19h: o=4235.65 · Oct20:13h: o=4323.22 · Oct20:15h: o=4331.97 · Oct20:17h: o=4347.60 · Oct20:19h: o=4359.07 · journal candles(o) @NY540/600/660/720/780: 4314.349,4273.635,4248.635,4237.245,4204.545 · research M1 @09:00NY (4314.35, 4315.99, 4303.63, 4308.01) @09:30NY (4315.84, 4316.72, 4310.62, 4313.6) · journal @09:00NY (4314.35,) · pandas 3.1.2 · overlap 480/480 journal candles · max price diff 0.00 · mean 0.000 · max price diff 0.00 · mean 0.000 · journal candles → SELL entry 4306.26 R 8.34 target [recorded: SELL entry 4336.58 R 4.76]
