@@ -96,7 +96,9 @@ def main():
     raw_minutes = m1df.copy()
     raw_minutes["timestamp"] = raw_minutes["timestamp"] // 60
     sigs = B2.generate_bt2_signals(raw_minutes, window=(1735689600, 1780272000))  # 2025-01-01..2026-06-01
-    cfg_v = E.Cfg(slippage=0.30, commission=0.06, risk_pct=0.01, max_per_day=3)
+    # original charged $0.45 spread + $0.06 commission total; engine limit fills
+    # at the bid zone edge pay no entry spread, so 2*0.22 + 0.06 ≈ 0.50 ≈ original
+    cfg_v = E.Cfg(slippage=0.22, commission=0.06, risk_pct=0.01, max_per_day=3)
     trades, _ = E.run_backtest(m1, sigs, cfg_v)
     mv = E.metrics(trades)
     exp = B2.EXPECTED
@@ -147,7 +149,7 @@ def main():
           "## Engine verification (BT2 anchor)", "",
           f"- reproduced: n={mv['n']} WR={mv['wr']}% PF(R)={mv['pf_r']} sumR={mv['sum_r']} "
           f"(expected n=132 WR=40.9 PF=1.50 +56.1R) → **{'PASS' if ok else 'MISMATCH'}**",
-          "- costs: real bid/ask fills, slippage $0.30/side for the check "
+          "- costs: real bid/ask fills, slippage $0.22/side for the check "
           "(≈ original $0.45 spread + $0.06 commission total), stop-first.",
           "", "## Best candidate per family (train-fit, then untouched splits)", ""]
     for fam in fams:

@@ -67,6 +67,50 @@ def _first(mask):
     return int(idx[0]) if len(idx) else None
 
 
+def _limit_fill(m1, s, side, w0, w1):
+    """First fill minute for a limit zone in [w0, w1), or None.
+
+    Default path: first touch minute unless a breach minute comes first.
+    Bucket path (s["bucket_sec"] set, e.g. 300 for 5m-candle semantics):
+    scan aligned buckets in order — a bucket containing a breach kills the
+    signal (even if it also touches); a touching bucket fills at its first
+    touch minute if s["gate_fn"](ts) passes (else the signal lives on).
+    """
+    ts = m1.ts
+    if side > 0:
+        touch_mask = m1.bl[w0:w1] <= s["zone_hi"]
+        breach_mask = m1.bl[w0:w1] < s["invalid"]
+    else:
+        touch_mask = m1.bh[w0:w1] >= s["zone_lo"]
+        breach_mask = m1.bh[w0:w1] > s["invalid"]
+    bsec = s.get("bucket_sec")
+    if not bsec:
+        touch = _first(touch_mask)
+        inval = _first(breach_mask)
+        if touch is None or (inval is not None and inval <= touch):
+            return None
+        return w0 + touch
+    gate = s.get("gate_fn")
+    starts = ts[w0:w1] // bsec
+    i = 0
+    L = w1 - w0
+    while i < L:
+        j = i
+        b = starts[i]
+        while j < L and starts[j] == b:
+            j += 1
+        if breach_mask[i:j].any():
+            return None                     # bucket breach kills the zone
+        tm = np.flatnonzero(touch_mask[i:j])
+        if len(tm):
+            fi = w0 + i + int(tm[0])
+            if gate is None or gate(int(ts[fi])):
+                return fi
+            # gate failed at touch: signal lives on to later buckets
+        i = j
+    return None
+
+
 def run_backtest(m1, signals, cfg=None):
     cfg = cfg or Cfg()
     equity = cfg.base_equity
@@ -75,7 +119,11 @@ def run_backtest(m1, signals, cfg=None):
     day_counts = {}
     for s in signals:
         if s["ts"] < free_time:
-            continue
+            # limit zones stamped during an open position stay alive in the
+            # reference semantics (they fill after we free up, if still valid);
+            # market signals stamped during a position are stale -> skip.
+            if not (s["entry_type"] == "limit" and s.get("valid_to") and s["valid_to"] >= free_time):
+                continue
         day = int(s["fill_from"] // 86400)
         if cfg.max_per_day is not None and day_counts.get(day, 0) >= cfg.max_per_day:
             continue
@@ -93,17 +141,10 @@ def run_backtest(m1, signals, cfg=None):
             if w0 >= w1 or w0 >= m1.n:
                 continue
             w1 = min(w1, m1.n)
-            if side > 0:
-                touch = _first(m1.bl[w0:w1] <= s["zone_hi"])
-                inval = _first(m1.bl[w0:w1] < s["invalid"])
-                entry_px = s["zone_hi"]
-            else:
-                touch = _first(m1.bh[w0:w1] >= s["zone_lo"])
-                inval = _first(m1.bh[w0:w1] > s["invalid"])
-                entry_px = s["zone_lo"]
-            if touch is None or (inval is not None and inval <= touch):
+            entry_px = s["zone_hi"] if side > 0 else s["zone_lo"]
+            fi = _limit_fill(m1, s, side, w0, w1)
+            if fi is None:
                 continue
-            fi = w0 + touch
             entry_ts = int(m1.ts[fi])
         stop, target = s["stop"], s["target"]
         # ---- exit search ----

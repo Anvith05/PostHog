@@ -113,8 +113,8 @@ def generate_bt2_signals(m1df, window=None):
                 R = abs(entry - stop)
                 if R < 1.5 or R > 20:
                     continue
-                if htf.bias(impulse_end) != side:
-                    continue
+                # HTF bias is checked AT FILL TIME by the original loop; the
+                # engine gate_fn reproduces that (not at impulse time).
                 signals.append({
                     "ts": impulse_end, "side": side, "entry_type": "limit",
                     "fill_from": impulse_end,
@@ -123,6 +123,8 @@ def generate_bt2_signals(m1df, window=None):
                     "invalid": float(invalid), "stop": float(stop),
                     "target": float(entry + side * 3 * R),
                     "max_hold_sec": 8 * 3600, "flat_ts": day_start + 480 * 60,
+                    "bucket_sec": 300,
+                    "gate_fn": (lambda ts_, _h=htf, _s=side: _h.bias(ts_) == _s),
                     "_ob": ob_min,
                     "meta": {"family": "BT2_REF", "ob_min": ob_min},
                 })
