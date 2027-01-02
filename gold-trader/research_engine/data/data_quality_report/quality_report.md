@@ -1,6 +1,6 @@
 # XAU/USD dataset quality report
 
-Validated 2027-01-02T08:42:17.964853+00:00 · source: Dukascopy bid+ask ticks (Touhid-HZ GitHub archive, MIT) · window 2024-01-01 → 2026-12-24
+Validated 2027-01-02T10:04:50.062960+00:00 · source: Dukascopy bid+ask ticks (Touhid-HZ GitHub archive, MIT) · window 2024-01-01 → 2026-12-24
 
 | metric | value |
 |---|---|

@@ -1,11 +1,11 @@
 ::notice::dataset: 0/159 weeks already processed · 159 to fetch
-::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 6s
-::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 15s
-::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 22s
-::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 30s
-::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 40s
-::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 52s
-::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 63s
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 8s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 18s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 30s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 38s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 49s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 67s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 77s
 ::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
 ::notice::validating 158 weekly M1 files
 ::notice::validation: coverage 99.0% · 1,043,836 M1 · 222,639,246 ticks · spread p95 $0.85 · sustained jumps {'15-25': 453, '25-40': 93, '40-75': 23, '>75': 1} · spike-reverts 74 · unexplained 0
