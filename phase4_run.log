@@ -1,0 +1,59 @@
+::notice::dataset: 0/159 weeks already processed · 159 to fetch
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 6s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 16s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 22s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 30s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 40s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 54s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 62s
+::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
+::notice::loading M1 + features
+::notice::regime probs ready (train bars 35151)
+::notice::ready: M1 1,059,246 rows · 15m bars 70,637 (81s)
+::notice::walk-forward: 8 steps x 60 trials x 4 families
+::notice::WF TREND 2025Q1: train PF 1.454 (n=81) -> OOS PF 1.241 WR 58.82% (n=17)
+::notice::WF TREND 2025Q2: train PF 1.913 (n=186) -> OOS PF 1.007 WR 40.74% (n=27)
+::notice::WF TREND 2025Q3: train PF 1.252 (n=137) -> OOS PF 1.441 WR 47.37% (n=19)
+::notice::WF TREND 2025Q4: train PF 2.085 (n=74) -> OOS PF 1.172 WR 33.33% (n=9)
+::notice::WF TREND 2026Q1: train PF 1.483 (n=99) -> OOS PF 0.908 WR 57.14% (n=7)
+::notice::WF TREND 2026Q2: train PF 2.047 (n=129) -> OOS PF 1.376 WR 45.45% (n=11)
+::notice::WF TREND 2026Q3: train PF 1.79 (n=211) -> OOS PF 2.052 WR 44.44% (n=9)
+::notice::WF TREND 2026Q4: train PF 2.66 (n=62) -> OOS PF 0.895 WR 60.0% (n=5)
+::notice::WF RANGE 2025Q1: train PF 1.372 (n=70) -> OOS PF 1.022 WR 21.74% (n=23)
+::notice::WF RANGE 2025Q2: train PF 1.17 (n=164) -> OOS PF 1.475 WR 51.61% (n=31)
+::notice::WF RANGE 2025Q3: train PF 1.122 (n=192) -> OOS PF 1.008 WR 45.71% (n=35)
+::notice::WF RANGE 2025Q4: train PF 1.323 (n=81) -> OOS PF 0.812 WR 50.0% (n=10)
+::notice::WF RANGE 2026Q1: train PF 1.492 (n=63) -> OOS PF 0.589 WR 25.0% (n=4)
+::notice::WF RANGE 2026Q2: train PF 1.223 (n=112) -> OOS PF 0.055 WR 10.0% (n=10)
+::notice::WF RANGE 2026Q3: train PF 1.26 (n=104) -> OOS PF 1.02 WR 41.67% (n=12)
+::notice::WF RANGE 2026Q4: train PF 0.79 (n=3600) -> OOS PF 0.844 WR 43.69% (n=309)
+::notice::WF HIGH_VOL 2025Q1: train PF 1.629 (n=62) -> OOS PF 0.411 WR 28.57% (n=14)
+::notice::WF HIGH_VOL 2025Q2: train PF 1.635 (n=69) -> OOS PF 0.501 WR 20.0% (n=10)
+::notice::WF HIGH_VOL 2025Q3: train PF 1.208 (n=122) -> OOS PF 0.895 WR 43.48% (n=23)
+::notice::WF HIGH_VOL 2025Q4: train PF 1.299 (n=263) -> OOS PF 1.481 WR 42.42% (n=33)
+::notice::WF HIGH_VOL 2026Q1: train PF 1.318 (n=296) -> OOS PF 1.515 WR 42.86% (n=21)
+::notice::WF HIGH_VOL 2026Q2: train PF 1.299 (n=285) -> OOS PF 0.678 WR 26.32% (n=38)
+::notice::WF HIGH_VOL 2026Q3: train PF 1.913 (n=103) -> OOS PF 0.899 WR 40.0% (n=15)
+::notice::WF HIGH_VOL 2026Q4: train PF 1.211 (n=547) -> OOS PF 1.184 WR 37.78% (n=45)
+::notice::WF LOW_VOL 2025Q1: train PF 1.734 (n=70) -> OOS PF 1.267 WR 56.25% (n=16)
+::notice::WF LOW_VOL 2025Q2: train PF 1.648 (n=69) -> OOS PF 1.411 WR 43.75% (n=16)
+::notice::WF LOW_VOL 2025Q3: train PF 1.31 (n=82) -> OOS PF 0.568 WR 25.0% (n=12)
+::notice::WF LOW_VOL 2025Q4: train PF 1.447 (n=78) -> OOS PF 0.376 WR 29.41% (n=17)
+::notice::WF LOW_VOL 2026Q1: train PF 1.654 (n=94) -> OOS PF 0.504 WR 23.81% (n=21)
+::notice::WF LOW_VOL 2026Q2: train PF 1.209 (n=100) -> OOS PF 0.89 WR 30.77% (n=13)
+::notice::WF LOW_VOL 2026Q3: train PF 1.189 (n=153) -> OOS PF 0.14 WR 7.69% (n=13)
+::notice::WF LOW_VOL 2026Q4: train PF 1.242 (n=138) -> OOS PF 0.641 WR 28.57% (n=7)
+::error::WF TREND: n=104 wr=47.12 pf_r=1.267 sum_r=13.11 exp_r=0.126
+::error::WF RANGE: n=434 wr=42.4 pf_r=0.877 sum_r=-30.1 exp_r=-0.0693
+::error::WF HIGH_VOL: n=199 wr=36.18 pf_r=0.996 sum_r=-0.42 exp_r=-0.0021
+::error::WF LOW_VOL: n=115 wr=31.3 pf_r=0.664 sum_r=-21.87 exp_r=-0.1901
+::notice::parameter sensitivity (Phase-3 best candidates)
+::notice::sensitivity TREND: plateau score 0.156
+::notice::sensitivity RANGE: plateau score 0.0
+::notice::sensitivity HIGH_VOL: plateau score 0.225
+::notice::sensitivity LOW_VOL: plateau score 0.0
+::notice::Monte Carlo on WF OOS trades
+::notice::monthly/session/weekday/hourly analysis (WF OOS)
+::notice::regime-gate variants (WF-chosen params; gate selected on train)
+::notice::TREND pre-registered variants
+::notice::phase4 done in 117s

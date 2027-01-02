@@ -1,0 +1,86 @@
+{
+ "TREND": {
+  "n": 104,
+  "iid": {
+   "totalR_p05": -9.4,
+   "totalR_p25": 3.7,
+   "totalR_median": 12.9,
+   "totalR_p75": 22.7,
+   "totalR_p95": 36.4,
+   "p_total_positive": 0.828,
+   "maxddR_p50": 9.9,
+   "maxddR_p95": 19.7
+  },
+  "monthly_blocks": {
+   "months": 23,
+   "totalR_p05": -3.2,
+   "totalR_median": 13.1,
+   "totalR_p95": 30.0,
+   "p_total_positive": 0.907,
+   "maxddR_p95": 13.3
+  }
+ },
+ "RANGE": {
+  "n": 434,
+  "iid": {
+   "totalR_p05": -70.2,
+   "totalR_p25": -46.7,
+   "totalR_median": -30.4,
+   "totalR_p75": -13.7,
+   "totalR_p95": 11.9,
+   "p_total_positive": 0.111,
+   "maxddR_p50": 44.7,
+   "maxddR_p95": 78.3
+  },
+  "monthly_blocks": {
+   "months": 22,
+   "totalR_p05": -63.7,
+   "totalR_median": -29.2,
+   "totalR_p95": 2.3,
+   "p_total_positive": 0.065,
+   "maxddR_p95": 72.3
+  }
+ },
+ "HIGH_VOL": {
+  "n": 199,
+  "iid": {
+   "totalR_p05": -32.6,
+   "totalR_p25": -14.2,
+   "totalR_median": -0.7,
+   "totalR_p75": 13.3,
+   "totalR_p95": 33.1,
+   "p_total_positive": 0.484,
+   "maxddR_p50": 21.5,
+   "maxddR_p95": 42.3
+  },
+  "monthly_blocks": {
+   "months": 23,
+   "totalR_p05": -27.5,
+   "totalR_median": -1.1,
+   "totalR_p95": 29.2,
+   "p_total_positive": 0.472,
+   "maxddR_p95": 35.1
+  }
+ },
+ "LOW_VOL": {
+  "n": 115,
+  "iid": {
+   "totalR_p05": -40.9,
+   "totalR_p25": -30.0,
+   "totalR_median": -22.3,
+   "totalR_p75": -14.4,
+   "totalR_p95": -2.0,
+   "p_total_positive": 0.037,
+   "maxddR_p50": 26.8,
+   "maxddR_p95": 43.5
+  },
+  "monthly_blocks": {
+   "months": 24,
+   "totalR_p05": -42.1,
+   "totalR_median": -22.0,
+   "totalR_p95": -1.0,
+   "p_total_positive": 0.042,
+   "maxddR_p95": 44.9
+  }
+ }
+}
