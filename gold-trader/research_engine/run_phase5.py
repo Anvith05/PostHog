@@ -436,7 +436,8 @@ phase5_final_report.html/.pdf (this file)</p>"""
         pdf.set_auto_page_break(auto=True, margin=15)
         pdf.add_page()
         pdf.set_font("Helvetica", "B", 16)
-        pdf.multi_cell(0, 8, "Phase 5 - Final Walk-Forward Validation & Integrated Competition")
+        pdf.multi_cell(0, 8, "Phase 5 - Final Walk-Forward Validation & Integrated Competition",
+                       new_x="LEFT", new_y="NEXT")
         pdf.set_font("Helvetica", "", 11)
         text_lines = [
             "Data: Dukascopy XAU/USD bid+ask ticks 2024-01-01..2026-12-24 (Phase-1 verified).",
@@ -464,13 +465,7 @@ phase5_final_report.html/.pdf (this file)</p>"""
             "",
             "See phase5_final_report.html for formatted tables and limitations.",
         ]
-        import textwrap
-        for line in text_lines:
-            if not line.strip():
-                pdf.ln(6)
-                continue
-            for wl in textwrap.wrap(line, 85):
-                pdf.multi_cell(0, 6, wl)
+        pdf.multi_cell(0, 6, "\n".join(text_lines), new_x="LEFT", new_y="NEXT")
         pdf.output(os.path.join(OUT, "phase5_final_report.pdf"))
         log("pdf written via fpdf2")
     except Exception as e:
