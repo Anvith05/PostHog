@@ -90,6 +90,19 @@ def _limit_fill(m1, s, side, w0, w1):
         if touch is None or (inval is not None and inval <= touch):
             return None
         return w0 + touch
+    # bucket path: attempts begin at a bucket boundary (the original loop
+    # starts trying touches on the candle AFTER a position closes)
+    aligned = -(-int(ts[w0]) // bsec) * bsec
+    if aligned > int(ts[w0]):
+        w0 = m1.idx_at(aligned)
+        if w0 >= w1:
+            return None
+        if side > 0:
+            touch_mask = m1.bl[w0:w1] <= s["zone_hi"]
+            breach_mask = m1.bl[w0:w1] < s["invalid"]
+        else:
+            touch_mask = m1.bh[w0:w1] >= s["zone_lo"]
+            breach_mask = m1.bh[w0:w1] > s["invalid"]
     gate = s.get("gate_fn")
     starts = ts[w0:w1] // bsec
     i = 0

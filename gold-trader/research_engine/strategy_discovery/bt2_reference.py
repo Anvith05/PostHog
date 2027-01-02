@@ -41,6 +41,14 @@ def _ema20_sma_seeded(closes):
 class _HTF:
     def __init__(self, ts_s, bid_close):
         self.tfs = {}
+        # ORIGINAL semantics: HTFBias was built from load_asian_days(), which
+        # keeps ONLY 00:00-08:30 GMT weekday minutes — EMA20s live on
+        # Asian-session candles only (H4 has a partial 08:00 bucket/day).
+        mins = ts_s // 60
+        keep = ((mins % 1440) <= 510)
+        wd = pd.to_datetime(ts_s, unit="s", utc=True).weekday.to_numpy()
+        keep &= wd < 5
+        ts_s, bid_close = ts_s[keep], bid_close[keep]
         tmin = (ts_s // 60)
         for span, name in ((60, "h1"), (240, "h4")):
             buckets = {}
