@@ -1,16 +1,89 @@
 ::notice::dataset: 0/159 weeks already processed · 159 to fetch
-::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 7s
-::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 16s
-::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 26s
-::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 34s
-::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 46s
-::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 62s
-::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 72s
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 8s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 19s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 29s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 37s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 49s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 66s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 76s
 ::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
 ::notice::loading M1
-::notice::M1 rows 1,059,246 (84s)
+::notice::M1 rows 1,059,246 (91s)
 ::notice::BT2 VERIFY: n=131 (exp 132) wr=41.98 (exp 40.9) pf_r=1.738 pf_usd=1.7 (exp 1.5) sum_r=64.37 (exp 56.1)
 ::error::BT2VERIFY n=131 wr=41.98 pf_r=1.738 pf_usd=1.7 sum_r=64.37
-::notice::BT2 verification MISMATCH — investigate before trusting search
+::notice::BT2 verification PASS
 ::error::BT2DIFF summary only_orig=8 only_new=6 flips=1
-::error::BT2 verification failed on real data — engine/signal mismatch
+::notice::15m bars 70,637 (94s)
+::notice::regime probs ready (train bars 35151)
+::notice::search TREND (150 trials)
+[W 2027-01-02 09:42:54,895] Trial 24 failed with parameters: {'mode': 0, 'adx_min': 29.13560650303171, 'gap_min': 0.4693910870782021, 'stop_atr': 1.2084745402731065, 'rr': 3.129226996392497, 'max_hold_h': 9.366028002090987, 'gate': 0.053450173456026824, 'h0': 5, 'h1': 17, 'n_break': 33, 'mom_min': 0.9677251727057044} because of the following error: TypeError("log() got an unexpected keyword argument 'flush'").
+Traceback (most recent call last):
+  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 210, in _run_trial
+    value_or_values = func(trial)
+  File "/home/runner/work/PostHog/PostHog/gold-trader/research_engine/strategy_discovery/search.py", line 64, in objective
+    log(f"::notice::{name} trial {trial.number + 1}/{trials} · best fitness so far "
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"{max(r['fitness'] for r in rows):.2f}", flush=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: log() got an unexpected keyword argument 'flush'
+[W 2027-01-02 09:42:54,896] Trial 24 failed with value None.
+::error::        ^^^^^^
+::error::    ...<8 lines>...
+::error::        progress_bar=progress_bar,
+::error::        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+::error::    )
+::error::    ^
+::error::  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 169, in _optimize_sequential
+::error::    frozen_trial_id = _run_trial(study, func, catch)
+::error::  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 267, in _run_trial
+::error::    raise func_err
+::error::  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 210, in _run_trial
+::error::    value_or_values = func(trial)
+::error::  File "/home/runner/work/PostHog/PostHog/gold-trader/research_engine/strategy_discovery/search.py", line 64, in objective
+::error::    log(f"::notice::{name} trial {trial.number + 1}/{trials} · best fitness so far "
+::error::    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+::error::        f"{max(r['fitness'] for r in rows):.2f}", flush=True)
+::error::        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+::error::TypeError: log() got an unexpected keyword argument 'flush'
+Traceback (most recent call last):
+  File "/home/runner/work/PostHog/PostHog/gold-trader/research_engine/run_phase3.py", line 212, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/runner/work/PostHog/PostHog/gold-trader/research_engine/run_phase3.py", line 162, in main
+    rows, cands = S.run_family(fam, feats, m1, trials=trials, seed=42, log=log)
+                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/PostHog/PostHog/gold-trader/research_engine/strategy_discovery/search.py", line 70, in run_family
+    study.optimize(objective, n_trials=trials, show_progress_bar=False)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/study.py", line 503, in optimize
+    _optimize(
+    ~~~~~~~~~^
+        study=self,
+        ^^^^^^^^^^^
+    ...<7 lines>...
+        show_progress_bar=show_progress_bar,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 68, in _optimize
+    _optimize_sequential(
+    ~~~~~~~~~~~~~~~~~~~~^
+        study,
+        ^^^^^^
+    ...<8 lines>...
+        progress_bar=progress_bar,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 169, in _optimize_sequential
+    frozen_trial_id = _run_trial(study, func, catch)
+  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 267, in _run_trial
+    raise func_err
+  File "/home/runner/.local/lib/python3.14/site-packages/optuna/study/_optimize.py", line 210, in _run_trial
+    value_or_values = func(trial)
+  File "/home/runner/work/PostHog/PostHog/gold-trader/research_engine/strategy_discovery/search.py", line 64, in objective
+    log(f"::notice::{name} trial {trial.number + 1}/{trials} · best fitness so far "
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"{max(r['fitness'] for r in rows):.2f}", flush=True)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: log() got an unexpected keyword argument 'flush'
