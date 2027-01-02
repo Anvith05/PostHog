@@ -41,6 +41,7 @@ jobs:
                    gold-trader/research_engine/strategy_discovery/candidates.json \
                    gold-trader/research_engine/strategy_discovery/discovery_report.md \
                    gold-trader/research_engine/strategy_discovery/bt2_verification_trades.csv.gz \
+                   gold-trader/research_engine/strategy_discovery/bt2_diff.txt \
                    phase3_run.log; do
             [ -f "$f" ] && git add "$f" || true
           done

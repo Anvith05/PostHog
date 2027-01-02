@@ -124,19 +124,22 @@ def main():
             return (d, t["side"], round(float(t["entry"]), 1))
         O = {ko(t): t for t in orig}
         N = {kn(t): t for t in trades}
+        lines = []
         for label, keys, srcd in (("ONLY_ORIG", [k for k in O if k not in N], O),
                                   ("ONLY_NEW", [k for k in N if k not in O], N)):
-            for k in keys[:12]:
+            for k in keys:
                 t = srcd[k]
-                print(f"::error::BT2DIFF {label} {k} reason={t['reason']} pnl={t.get('pnl_usd')}", flush=True)
+                lines.append(f"{label} {k} reason={t['reason']} pnl={t.get('pnl_usd')}")
         flips = 0
         for k in O:
             if k in N and (O[k]["pnl_usd"] > 0) != (N[k]["pnl_usd"] > 0):
                 flips += 1
-                if flips <= 12:
-                    print(f"::error::BT2DIFF FLIP {k} orig={O[k]['reason']}/{O[k]['pnl_usd']} new={N[k]['reason']}/{N[k]['pnl_usd']}", flush=True)
-        print(f"::error::BT2DIFF summary only_orig={len([k for k in O if k not in N])} "
-              f"only_new={len([k for k in N if k not in O])} flips={flips}", flush=True)
+                lines.append(f"FLIP {k} orig={O[k]['reason']}/{O[k]['pnl_usd']} new={N[k]['reason']}/{N[k]['pnl_usd']}")
+        summary = (f"only_orig={len([k for k in O if k not in N])} "
+                   f"only_new={len([k for k in N if k not in O])} flips={flips}")
+        print(f"::error::BT2DIFF summary {summary}", flush=True)
+        with open(os.path.join(OUT, "bt2_diff.txt"), "w") as fh:
+            fh.write(f"BT2DIFF {summary}\n" + "\n".join(lines) + "\n")
     if strict and not ok:
         print("::error::BT2 verification failed on real data — engine/signal mismatch", flush=True)
         return 1

@@ -90,6 +90,22 @@ def generate_bt2_signals(m1df, window=None):
         day_sigs = []
         for i in range(len(F)):
             m, o, h, lo, c = F[i]
+            # liveness pruning (mirrors the original sigs list): a zone leaves
+            # the list when it expires, breaks, or is touched. The original
+            # only touches while flat+bias-ok; ignoring pos/bias here is a
+            # deliberate approximation affecting ONLY the <15min dedupe.
+            if day_sigs and i > 0:
+                kept = []
+                for s in day_sigs:
+                    if s["_valid_min"] < m:
+                        continue
+                    if s["side"] > 0:
+                        dead = (lo <= s["zone_hi"]) or (lo < s["invalid"])
+                    else:
+                        dead = (h >= s["zone_lo"]) or (h > s["invalid"])
+                    if not dead:
+                        kept.append(s)
+                day_sigs = kept
             if not (5 <= m <= 390 and i >= 13):
                 continue
             prior = F[i - 13:i - 1]
@@ -115,7 +131,7 @@ def generate_bt2_signals(m1df, window=None):
                     continue
                 # HTF bias is checked AT FILL TIME by the original loop; the
                 # engine gate_fn reproduces that (not at impulse time).
-                signals.append({
+                sig = {
                     "ts": impulse_end, "side": side, "entry_type": "limit",
                     "fill_from": impulse_end,
                     "valid_to": min(impulse_end + 90 * 60, day_start + 395 * 60),
@@ -127,9 +143,12 @@ def generate_bt2_signals(m1df, window=None):
                     "gate_fn": (lambda ts_, _h=htf, _s=side: _h.bias(ts_) == _s),
                     "_ob": ob_min,
                     "meta": {"family": "BT2_REF", "ob_min": ob_min},
-                })
-                day_sigs.append(signals[-1])
+                    "_valid_min": int(m) + 90,
+                }
+                signals.append(sig)
+                day_sigs.append(sig)
     signals.sort(key=lambda s: s["ts"])
     for s in signals:
         s.pop("_ob", None)
+        s.pop("_valid_min", None)
     return signals
