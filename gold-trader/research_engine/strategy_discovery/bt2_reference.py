@@ -13,6 +13,9 @@ Port notes (differences are execution-honesty upgrades, documented):
     verification runs with slippage $0.30/side so total cost ≈ original
   - time-exit at the last M1 close BEFORE 08:00 GMT (original exited at the
     close of the 08:00 5m candle — a minor lookahead quirk, only 3 trades)
+  - dedupe liveness ignores position/bias state (original removes zones only
+    on fill-while-flat / breach-while-flat); residual: ~6% trade churn,
+    documented in bt2_diff.txt, no systematic side/outcome pattern
   - signal logic identical: 5m OB + BOS vs prior-12 extreme, H1+H4 EMA20 bias
     from completed candles (SMA-seeded EMA20 as original), zone expiry 90min,
     R in [1.5, 20], 3R target, stop-first, max 3/day, flat 08:00 GMT.
