@@ -37,9 +37,12 @@ jobs:
             echo "::notice::no phase2 changes"
             exit 0
           fi
+          echo "::notice::--- phase2 run log tail ---"
+          tail -20 phase2_run.log
           git commit -m "research phase 2: features + regime detection"
-          if ! git push 2> /tmp/push-err.txt; then
-            echo "::error::git push failed: $(tail -c 700 /tmp/push-err.txt | tr '\n' ' | ')"
-            git pull --rebase origin "${GITHUB_REF_NAME}" || true
-            git push || { echo "::error::push failed after rebase"; exit 1; }
-          fi
+          pushed=""; for i in 1 2 3 4; do
+            if git push 2> /tmp/push-err.txt; then pushed=1; break; fi
+            echo "::warning::push attempt $i rejected (bot race?), rebasing: $(tail -c 300 /tmp/push-err.txt | tr '\n' ' ')"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 1; }
+          done
+          if [ -z "$pushed" ]; then git push || { echo "::error::push failed after retries"; exit 1; }; fi
