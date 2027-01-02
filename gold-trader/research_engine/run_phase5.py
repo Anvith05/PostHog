@@ -466,7 +466,10 @@ phase5_final_report.html/.pdf (this file)</p>"""
         ]
         import textwrap
         for line in text_lines:
-            for wl in textwrap.wrap(line, 95) or [""]:
+            if not line.strip():
+                pdf.ln(6)
+                continue
+            for wl in textwrap.wrap(line, 85):
                 pdf.multi_cell(0, 6, wl)
         pdf.output(os.path.join(OUT, "phase5_final_report.pdf"))
         log("pdf written via fpdf2")
