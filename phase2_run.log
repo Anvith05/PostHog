@@ -1,0 +1,15 @@
+::notice::dataset: 0/159 weeks already processed · 159 to fetch
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 5s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 11s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 17s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 24s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 31s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 40s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 50s
+::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
+::notice::loading M1 parquets
+::notice::M1 rows 1,059,246 (57s)
+::notice::15m bars 70,637 · cols 39 (58s)
+::notice::regime test accuracy: HGB 0.5369 vs rule 0.4937
+::notice::class balance: {'TREND': 8190, 'RANGE': 21209, 'HIGH_VOL': 21767, 'LOW_VOL': 19237}
+::notice::phase2 done in 69s · HGB 0.5369 vs rule 0.4937

@@ -1,0 +1,144 @@
+{
+ "generated": "2027-01-02T08:47:12.813260+00:00",
+ "label_horizon": "16 x 15m bars (4h), ER threshold 0.35",
+ "splits": {
+  "train": [
+   "2024-01-04",
+   "2025-06-30",
+   35151
+  ],
+  "valid": [
+   "2025-07-01",
+   "2025-12-31",
+   11968
+  ],
+  "test": [
+   "2026-01-01",
+   "2026-12-24",
+   23236
+  ]
+ },
+ "class_balance_all": {
+  "TREND": 8190,
+  "RANGE": 21209,
+  "HIGH_VOL": 21767,
+  "LOW_VOL": 19237
+ },
+ "hgb_test_accuracy": 0.5369,
+ "rule_test_accuracy": 0.4937,
+ "hgb_report": "              precision    recall  f1-score   support\n\n       TREND       0.19      0.24      0.21      2898\n       RANGE       0.43      0.42      0.42      6967\n    HIGH_VOL       0.73      0.69      0.71      6843\n     LOW_VOL       0.65      0.64      0.65      6528\n\n    accuracy                           0.54     23236\n   macro avg       0.50      0.50      0.50     23236\nweighted avg       0.55      0.54      0.54     23236\n",
+ "rule_report": "              precision    recall  f1-score   support\n\n       TREND       0.17      0.21      0.19      2898\n       RANGE       0.41      0.28      0.33      6967\n    HIGH_VOL       0.65      0.64      0.64      6843\n     LOW_VOL       0.57      0.69      0.63      6528\n\n    accuracy                           0.49     23236\n   macro avg       0.45      0.46      0.45     23236\nweighted avg       0.49      0.49      0.49     23236\n",
+ "hgb_confusion": [
+  [
+   684,
+   1182,
+   429,
+   603
+  ],
+  [
+   1607,
+   2917,
+   1143,
+   1300
+  ],
+  [
+   588,
+   1232,
+   4699,
+   324
+  ],
+  [
+   699,
+   1531,
+   123,
+   4175
+  ]
+ ],
+ "rule_confusion": [
+  [
+   623,
+   876,
+   605,
+   794
+  ],
+  [
+   1501,
+   1939,
+   1574,
+   1953
+  ],
+  [
+   784,
+   990,
+   4379,
+   690
+  ],
+  [
+   792,
+   981,
+   225,
+   4530
+  ]
+ ],
+ "confusion_classes": [
+  "TREND",
+  "RANGE",
+  "HIGH_VOL",
+  "LOW_VOL"
+ ],
+ "notes": [
+  "Labels use the forward 4h window; splits purge 16 bars across boundaries.",
+  "Features are causal at bar close. Test split (2026) untouched during fitting.",
+  "Deep sequence models deferred to Phase-3 predictive targets (P(2R before SL)) where the economic target justifies them; trees are the honest first test."
+ ],
+ "permutation_importance_top": [
+  [
+   "rv_pct",
+   0.1102
+  ],
+  [
+   "atr_pct",
+   0.0447
+  ],
+  [
+   "hour_utc",
+   0.0334
+  ],
+  [
+   "activity_ratio",
+   0.01
+  ],
+  [
+   "gap_ema50_200_atr",
+   0.0092
+  ],
+  [
+   "h4_slope",
+   0.0062
+  ],
+  [
+   "ret_1h_pct",
+   0.0051
+  ],
+  [
+   "h4_trend",
+   0.0032
+  ],
+  [
+   "h1_slope",
+   0.0024
+  ],
+  [
+   "spread_mean",
+   0.0007
+  ],
+  [
+   "is_ny",
+   0.0004
+  ],
+  [
+   "ll",
+   0.0001
+  ]
+ ]
+}

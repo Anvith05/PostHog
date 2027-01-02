@@ -1,0 +1,48 @@
+{
+ "decision_timeframe": "15m bars (UTC epoch-floor); signals evaluated at bar close, entries simulated on M1 bid/ask in phase 3+",
+ "features": [
+  "adx",
+  "atr_pct",
+  "bbw_pct",
+  "rv_pct",
+  "compression",
+  "rsi",
+  "eff_ratio16",
+  "ret16_atr",
+  "ret_1h_pct",
+  "ret_4h_pct",
+  "dist_high20_atr",
+  "dist_low20_atr",
+  "hh",
+  "ll",
+  "activity_ratio",
+  "spread_mean",
+  "spread_pct",
+  "gap_ema20_50_atr",
+  "gap_ema50_200_atr",
+  "close_vs_ema20_atr",
+  "hour_utc",
+  "is_asian",
+  "is_london",
+  "is_ny",
+  "is_overlap",
+  "h1_trend",
+  "h1_slope",
+  "h4_trend",
+  "h4_slope"
+ ],
+ "definitions": {
+  "adx/atr/bbw/rv_pct": "trailing-1000-bar percentile ranks (causal)",
+  "compression": "Bollinger width (20,2) expressed in ATR units",
+  "eff_ratio16": "|close_t - close_t-16| / sum|\u0394close| over 16 bars (trend efficiency)",
+  "ret16_atr": "16-bar return in ATR units",
+  "dist_high20_atr": "distance below prior-20-bar high, ATR units (negative = breakout)",
+  "activity_ratio": "ticks this bar / trailing-96-bar median ticks",
+  "h1_trend/h4_trend": "sign(EMA20-EMA50) of last COMPLETED 1h/4h candle",
+  "session flags": "approximate UTC windows (asian 00-08, london 07-16, ny 12:30-21)"
+ },
+ "notes": [
+  "No volume/order-book data exists in tick files; tick count is the activity proxy.",
+  "All features causal at bar close; only regime LABELS use future data (purged splits)."
+ ]
+}
