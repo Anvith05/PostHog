@@ -1,0 +1,41 @@
+name: Research Phase 1
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["gold-trader/research_engine/**", ".github/workflows/research-phase1.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-phase1
+  cancel-in-progress: true
+
+jobs:
+  acquire-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps
+        run: pip install --quiet pandas pyarrow numpy
+
+      - name: Acquire + verify dataset (resumable)
+        shell: bash
+        run: python3 gold-trader/research_engine/run_phase1.py 2>&1 | tee phase1_run.log
+
+      - name: Commit metadata + reports (raw/processed stay runner-local)
+        if: always()
+        run: |
+          git config user.name "research-bot"
+          git config user.email "research-bot@users.noreply.github.com"
+          git add gold-trader/research_engine/data/metadata gold-trader/research_engine/data/data_quality_report phase1_run.log
+          if git diff --cached --quiet; then
+            echo "::notice::no phase1 changes"
+            exit 0
+          fi
+          git commit -m "research phase 1: acquisition + quality reports"
+          if ! git push 2> /tmp/push-err.txt; then
+            echo "::error::git push failed: $(tail -c 700 /tmp/push-err.txt | tr '\n' ' | ')"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push || { echo "::error::push failed after rebase"; exit 1; }
+          fi
