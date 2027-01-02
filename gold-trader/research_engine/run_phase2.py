@@ -12,6 +12,7 @@ Run: python3 gold-trader/research_engine/run_phase2.py
 import os
 import sys
 import time
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "data_acquisition"))
@@ -29,7 +30,12 @@ def main():
     import features as F
     import train_regime
     print("::notice::loading M1 parquets", flush=True)
-    m1 = F.load_all_m1(proc)
+    try:
+        m1 = F.load_all_m1(proc)
+    except Exception:
+        for line in traceback.format_exc().splitlines()[-18:]:
+            print(f"::error::{line}", flush=True)
+        raise
     print(f"::notice::M1 rows {len(m1):,} ({time.time() - T0:.0f}s)", flush=True)
     feats = F.build_features(m1)
     feats.to_parquet(os.path.join(HERE, "data", "processed", "features15m.parquet"), index=False) \

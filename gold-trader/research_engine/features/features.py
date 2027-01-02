@@ -47,7 +47,9 @@ def load_all_m1(proc_dir):
     if not files:
         raise FileNotFoundError(f"no M1 parquets in {proc_dir}")
     df = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
-    df = df[M1_COLS].sort_values("timestamp").drop_duplicates("timestamp", keep="first")
+    df = df[M1_COLS].copy()
+    df["timestamp"] = pd.to_numeric(df["timestamp"]).astype("int64")
+    df = df.sort_values("timestamp").drop_duplicates("timestamp", keep="first")
     # processed parquets store epoch MINUTES (see download_manager/validator);
     # normalize to epoch SECONDS for all downstream bucketing/datetimes.
     df["timestamp"] = df["timestamp"] * 60
