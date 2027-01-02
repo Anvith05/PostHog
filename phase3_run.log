@@ -1,16 +1,16 @@
 ::notice::dataset: 0/159 weeks already processed · 159 to fetch
-::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 5s
-::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 14s
-::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 21s
-::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 29s
-::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 37s
-::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 50s
-::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 57s
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 7s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 16s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 26s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 34s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 46s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 62s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 72s
 ::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
 ::notice::loading M1
-::notice::M1 rows 1,059,246 (68s)
-::notice::BT2 VERIFY: n=138 (exp 132) wr=41.3 (exp 40.9) pf_r=1.692 pf_usd=1.708 (exp 1.5) sum_r=64.45 (exp 56.1)
-::error::BT2VERIFY n=138 wr=41.3 pf_r=1.692 pf_usd=1.708 sum_r=64.45
+::notice::M1 rows 1,059,246 (84s)
+::notice::BT2 VERIFY: n=131 (exp 132) wr=41.98 (exp 40.9) pf_r=1.738 pf_usd=1.7 (exp 1.5) sum_r=64.37 (exp 56.1)
+::error::BT2VERIFY n=131 wr=41.98 pf_r=1.738 pf_usd=1.7 sum_r=64.37
 ::notice::BT2 verification MISMATCH — investigate before trusting search
-::error::BT2DIFF summary only_orig=25 only_new=27 flips=1
+::error::BT2DIFF summary only_orig=8 only_new=6 flips=1
 ::error::BT2 verification failed on real data — engine/signal mismatch
