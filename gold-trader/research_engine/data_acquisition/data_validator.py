@@ -32,6 +32,24 @@ OUTD = os.path.join(ENGINE, "data", "data_quality_report")
 KNOWN_HOLIDAYS = {  # fixed-date XAU closures; anything else missing is "unexplained"
     "01-01": "New Year", "12-25": "Christmas", "12-26": "Boxing Day",
 }
+
+
+def good_fridays(years):
+    """Easter-based market closures via Anonymous Gregorian computus."""
+    out = {}
+    for y in years:
+        a, b, c = y % 19, y // 100, y % 100
+        d, e, f = b // 4, b % 4, (b + 8) // 25
+        g = (b - f + 1) // 3
+        h = (19 * a + b - d - g + 15) % 30
+        i, k = c // 4, c % 4
+        l = (32 + 2 * e + 2 * i - h - k) % 7
+        m = (a + 11 * h + 22 * l) // 451
+        mo = (h + l - 7 * m + 114) // 31
+        da = ((h + l - 7 * m + 114) % 31) + 1
+        gf = date(y, mo, da) - timedelta(days=2)   # Good Friday
+        out[gf.isoformat()] = "Good Friday"
+    return out
 EARLY_CLOSES = {"12-24", "07-03", "07-04"}   # partial days treated as valid-if-present
 PRICE_LO, PRICE_HI = 1000.0, 20000.0          # plausible XAU range 2024-2026
 JUMP_LIMIT = 15.0                             # $/minute considered abnormal
@@ -66,6 +84,8 @@ def validate():
     all_days = {}
     spread_stats = []
     worst_jumps = []
+    spike_reverts = []          # bad-tick signature: >=80% retrace within 2 min
+    jump_buckets = {"15-25": 0, "25-40": 0, "40-75": 0, ">75": 0}   # sustained moves
     gap_report = []
     crossed = 0
     bad_prices = 0
@@ -82,7 +102,7 @@ def validate():
             seen = set()
             prev_close = None
             prev_emin = None
-            for emin, bo, bh, bl, bc, ao, ah, al, ac, n in rows:
+            for idx, (emin, bo, bh, bl, bc, ao, ah, al, ac, n) in enumerate(rows):
                 emins_seen[emin] += 1
                 if emin in seen:
                     dup_minutes += 1
@@ -95,15 +115,29 @@ def validate():
                     crossed += 1
                     issues["crossed_spread"] += 1
                 spread_stats.append((ao - bo, ac - bc))
-                body = abs(bc - bo)
-                if body > JUMP_LIMIT:
-                    worst_jumps.append((iso, emin, round(body, 2)))
-                    issues["minute_body_jump"] += 1
+
+                def classify(start_px, end_px, at_idx):
+                    """Sustained repricing vs spike-revert (bad tick) via next-2-min closes."""
+                    mv = end_px - start_px
+                    if abs(mv) <= JUMP_LIMIT:
+                        return
+                    worst_jumps.append((iso, emin, round(abs(mv), 2)))
+                    look = [rows[j][4] for j in range(at_idx + 1, min(at_idx + 3, len(rows)))]
+                    # retrace fraction: 1 = fully back to start, 0 = stayed at end (sign-safe)
+                    retraced = ((end_px - look[-1]) / mv) if look else 0.0
+                    reverted = bool(look) and retraced >= 0.8
+                    if reverted:
+                        spike_reverts.append((iso, emin, round(abs(mv), 2)))
+                        issues["spike_revert"] += 1
+                    else:
+                        b = "15-25" if abs(mv) <= 25 else "25-40" if abs(mv) <= 40 else \
+                            "40-75" if abs(mv) <= 75 else ">75"
+                        jump_buckets[b] += 1
+                        issues["sustained_jump"] += 1
+
+                classify(bo, bc, idx)                       # within-minute body
                 if prev_emin is not None and emin - prev_emin <= 480:   # same/adjacent session
-                    gap_px = abs(bo - prev_close)
-                    if gap_px > JUMP_LIMIT:
-                        worst_jumps.append((iso, emin, round(gap_px, 2)))
-                        issues["inter_minute_jump"] += 1
+                    classify(prev_close, bo, idx)           # previous close -> this open
                     if emin - prev_emin > 1 and emin - prev_emin < 481:
                         gap_report.append((iso, emin, emin - prev_emin - 1))
                 prev_close, prev_emin = bc, emin
@@ -120,10 +154,13 @@ def validate():
             expected.append(d.isoformat())
         d += timedelta(days=1)
     no_data = [x for x in expected if all_days.get(x, 0) < MIN_TRADE_MINUTES]
+    gf = good_fridays(range(start.year, end.year + 1))
     holidays, unexplained = [], []
     for iso in no_data:
         md = iso[5:]
-        if md in KNOWN_HOLIDAYS:
+        if iso in gf:
+            holidays.append((iso, gf[iso]))
+        elif md in KNOWN_HOLIDAYS:
             holidays.append((iso, KNOWN_HOLIDAYS[md]))
         elif md in EARLY_CLOSES:
             unexplained.append((iso, "early-close day, no session data"))
@@ -167,6 +204,9 @@ def validate():
         "crossed_bidask": crossed,
         "spread": spread,
         "jumps_over_limit": len(worst_jumps),
+        "spike_reverts": len(spike_reverts),
+        "spike_revert_examples": spike_reverts[:15],
+        "sustained_jump_buckets": jump_buckets,
         "worst_jumps": worst_jumps[:15],
         "longest_minute_gaps": gap_report[:15],
         "checks": {k: v for k, v in issues.items()},
@@ -188,8 +228,8 @@ def validate():
         ok = False; reasons.append("crossed bid/ask > 0.05%")
     if spread and spread["close_p95"] > 1.5:
         ok = False; reasons.append(f"p95 spread ${spread['close_p95']} > $1.50")
-    if len(worst_jumps) > 40:
-        ok = False; reasons.append(f"{len(worst_jumps)} abnormal jumps — investigate")
+    if len(spike_reverts) > 30:
+        ok = False; reasons.append(f"{len(spike_reverts)} spike-revert minutes (bad-tick signature)")
     result["acceptance"] = {"accepted": ok, "reasons": reasons, "coverage": round(cov, 4)}
 
     os.makedirs(OUTD, exist_ok=True)
@@ -209,7 +249,9 @@ def validate():
           f"| invalid price rows | {bad_prices} |",
           f"| crossed bid/ask minutes | {crossed} |",
           f"| mean open spread | ${spread.get('open_mean', 0)} · p95 ${spread.get('open_p95', 0)} |",
-          f"| abnormal jumps (>${JUMP_LIMIT}) | {len(worst_jumps)} |",
+          f"| jumps (>${JUMP_LIMIT}) total | {len(worst_jumps)} |",
+          f"| sustained (news repricing) | {jump_buckets} |",
+          f"| spike-reverts (bad-tick signature) | {len(spike_reverts)} · {spike_reverts[:5]} |",
           f"| holidays identified | {len(holidays)} · {holidays[:8]} |",
           f"| unexplained no-data days | {len(unexplained)} · {unexplained[:8]} |",
           f"| thin days (<{800} min) | {len(thin)} · {thin[:10]} |", "",
@@ -228,7 +270,8 @@ def validate():
     with open(os.path.join(OUTD, "quality_report.md"), "w") as f:
         f.write("\n".join(md))
     log(f"validation: coverage {cov:.1%} · {minutes_total:,} M1 · {ticks_total:,} ticks · "
-        f"spread p95 ${spread.get('close_p95', 0)} · jumps {len(worst_jumps)} · unexplained {len(unexplained)}")
+        f"spread p95 ${spread.get('close_p95', 0)} · sustained jumps {jump_buckets} · "
+        f"spike-reverts {len(spike_reverts)} · unexplained {len(unexplained)}")
     log(f"ACCEPTANCE: {'ACCEPTED' if ok else 'REJECTED — ' + '; '.join(reasons)}",
         "notice" if ok else "error")
     return ok
