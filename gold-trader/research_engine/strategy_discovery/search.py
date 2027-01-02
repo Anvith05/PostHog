@@ -49,7 +49,7 @@ def run_family(name, feats, m1, trials=150, seed=42, cfg=None, log=print):
             sigs = generate(p, feats)
             trades, _ = E.run_backtest(m1, sigs, cfg)
         except Exception as e:
-            log(f"::warning::{name} trial {trial.number} errored ({type(e).__name__}: {e}) — scored -10", flush=True)
+            log(f"::warning::{name} trial {trial.number} errored ({type(e).__name__}: {e}) — scored -10")
             rows.append({"family": name, "trial": trial.number, "params": json.dumps(p),
                          "fitness": -10.0, "train_n": 0, "train_wr": 0.0, "train_pf_r": 0.0,
                          "train_exp_r": 0.0, "train_sum_r": 0.0, "train_maxdd_r": 0.0,
@@ -62,7 +62,7 @@ def run_family(name, feats, m1, trials=150, seed=42, cfg=None, log=print):
                      **{f"train_{k}": mtr[k] for k in ("n", "wr", "pf_r", "exp_r", "sum_r", "maxdd_r", "realized_rr")}})
         if (trial.number + 1) % 25 == 0:
             log(f"::notice::{name} trial {trial.number + 1}/{trials} · best fitness so far "
-                f"{max(r['fitness'] for r in rows):.2f}", flush=True)
+                f"{max(r['fitness'] for r in rows):.2f}")
         return fit
 
     study = optuna.create_study(direction="maximize",
