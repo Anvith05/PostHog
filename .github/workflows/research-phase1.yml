@@ -38,9 +38,15 @@ jobs:
             exit 0
           fi
           git commit -m "research phase 1: acquisition + quality reports"
-          pushed=""; for i in 1 2 3 4; do
-            if git push 2> /tmp/push-err.txt; then pushed=1; break; fi
-            echo "::warning::push attempt $i rejected (bot race?), rebasing: $(tail -c 300 /tmp/push-err.txt | tr '\n' ' ')"
-            git pull --rebase origin "${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 1; }
+          pushed=""; for i in 1 2 3 4 5 6; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}" 2> /tmp/push-err.txt; then pushed=1; break; fi
+            echo "::warning::push attempt $i rejected (bot race?), rebasing: $(tail -c 200 /tmp/push-err.txt | tr '\n' ' ')"
+            git stash push -m pre-rebase --quiet || true
+            if ! git pull --rebase origin "${GITHUB_REF_NAME}" 2> /tmp/rebase-err.txt; then
+              echo "::error::rebase failed: $(tail -c 500 /tmp/rebase-err.txt | tr '\n' ' ')"
+              git rebase --abort 2>/dev/null || true
+              exit 1
+            fi
+            git stash pop --quiet 2>/dev/null || true
           done
-          if [ -z "$pushed" ]; then git push || { echo "::error::push failed after retries"; exit 1; }; fi
+          if [ -z "$pushed" ]; then git push origin "HEAD:${GITHUB_REF_NAME}" || { echo "::error::push failed after retries"; exit 1; }; fi
