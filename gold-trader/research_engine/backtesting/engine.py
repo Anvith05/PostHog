@@ -124,6 +124,40 @@ def _limit_fill(m1, s, side, w0, w1):
     return None
 
 
+def _exit_trail(m1, side, fi, ei, entry_px, stop, target, s):
+    """Path-dependent trailing stop (minute scan, pessimistic ordering).
+
+    Per minute, in order: (1) stop check vs effective stop computed from
+    PRIOR minutes' best price, (2) target check, (3) update best price.
+    Trail activates once favorable excursion >= trail_act_r * R.
+    """
+    r_dist = abs(entry_px - stop)
+    tdist = float(s["trail_dist"])
+    act = float(s.get("trail_act_r", 1.0)) * r_dist
+    best = entry_px
+    eff_stop = stop
+    for k in range(fi, ei):
+        if side > 0:
+            if m1.bl[k] <= eff_stop:
+                return float(eff_stop), "stop", int(m1.ts[k]) + 60
+            if m1.bh[k] >= target:
+                return float(target), "target", int(m1.ts[k]) + 60
+            if m1.bh[k] > best:
+                best = float(m1.bh[k])
+            if best - entry_px >= act:
+                eff_stop = max(eff_stop, best - tdist)
+        else:
+            if m1.bh[k] >= eff_stop:
+                return float(eff_stop), "stop", int(m1.ts[k]) + 60
+            if m1.bl[k] <= target:
+                return float(target), "target", int(m1.ts[k]) + 60
+            if m1.bl[k] < best:
+                best = float(m1.bl[k])
+            if entry_px - best >= act:
+                eff_stop = min(eff_stop, best + tdist)
+    return float(m1.bc[ei - 1]), "time", int(m1.ts[ei - 1]) + 60
+
+
 def run_backtest(m1, signals, cfg=None):
     cfg = cfg or Cfg()
     equity = cfg.base_equity
@@ -169,7 +203,9 @@ def run_backtest(m1, signals, cfg=None):
             ei = fi + 1
         ei = min(ei, m1.n)
         exit_px = reason = exit_ts = None
-        bsec = s.get("bucket_sec")
+        if s.get("trail_dist"):
+            exit_px, reason, exit_ts = _exit_trail(m1, side, fi, ei, entry_px, stop, target, s)
+        bsec = s.get("bucket_sec") if exit_px is None else None
         if bsec and s["entry_type"] == "limit":
             # Candle semantics (reference): scan aligned buckets from the
             # ENTRY bucket start; per bucket stop-first on the whole candle

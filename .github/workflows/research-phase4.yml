@@ -1,0 +1,62 @@
+name: Research Phase 4
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["gold-trader/research_engine/validation/**", "gold-trader/research_engine/run_phase4.py",
+            "gold-trader/research_engine/backtesting/**", ".github/workflows/research-phase4.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-phase4
+  cancel-in-progress: true
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install deps
+        run: pip install --quiet pandas pyarrow numpy scikit-learn optuna
+
+      - name: Validation suite (WF + sensitivity + MC + analysis)
+        shell: bash
+        run: python3 gold-trader/research_engine/run_phase4.py 2>&1 | tee phase4_run.log
+
+      - name: Commit validation outputs + run log
+        if: always()
+        run: |
+          git config user.name "research-bot"
+          git config user.email "research-bot@users.noreply.github.com"
+          mkdir -p gold-trader/research_engine/validation
+          touch phase4_run.log
+          for f in gold-trader/research_engine/validation/walkforward_steps.csv \
+                   gold-trader/research_engine/validation/sensitivity_results.csv \
+                   gold-trader/research_engine/validation/montecarlo.json \
+                   gold-trader/research_engine/validation/monthly_analysis.csv \
+                   gold-trader/research_engine/validation/session_analysis.csv \
+                   gold-trader/research_engine/validation/weekday_hourly.csv \
+                   gold-trader/research_engine/validation/yearly_performance.csv \
+                   gold-trader/research_engine/validation/regime_gate_results.csv \
+                   gold-trader/research_engine/validation/trend_variant_results.csv \
+                   gold-trader/research_engine/validation/finalists.json \
+                   gold-trader/research_engine/validation/validation_report.md \
+                   gold-trader/research_engine/validation/wf_oos_trades.csv.gz \
+                   phase4_run.log; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          if git diff --cached --quiet; then
+            echo "::notice::no phase4 changes"
+            exit 0
+          fi
+          git commit -m "research phase 4: validation outputs"
+          pushed=""; for i in 1 2 3 4; do
+            if git push 2> /tmp/push-err.txt; then pushed=1; break; fi
+            echo "::warning::push attempt $i rejected (bot race?), rebasing: $(tail -c 300 /tmp/push-err.txt | tr '\n' ' ')"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 1; }
+          done
+          if [ -z "$pushed" ]; then git push || { echo "::error::push failed after retries"; exit 1; }; fi
