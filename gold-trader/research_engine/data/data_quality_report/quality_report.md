@@ -1,6 +1,6 @@
 # XAU/USD dataset quality report
 
-Validated 2027-01-02T08:19:18.997999+00:00 · source: Dukascopy bid+ask ticks (Touhid-HZ GitHub archive, MIT) · window 2024-01-01 → 2026-12-24
+Validated 2027-01-02T08:24:23.521104+00:00 · source: Dukascopy bid+ask ticks (Touhid-HZ GitHub archive, MIT) · window 2024-01-01 → 2026-12-24
 
 | metric | value |
 |---|---|
@@ -13,9 +13,11 @@ Validated 2027-01-02T08:19:18.997999+00:00 · source: Dukascopy bid+ask ticks (T
 | invalid price rows | 0 |
 | crossed bid/ask minutes | 0 |
 | mean open spread | $0.5536 · p95 $0.85 |
-| abnormal jumps (>$15.0) | 644 |
-| holidays identified | 5 · [('2024-01-01', 'New Year'), ('2024-12-25', 'Christmas'), ('2025-01-01', 'New Year'), ('2025-12-25', 'Christmas'), ('2026-01-01', 'New Year')] |
-| unexplained no-data days | 3 · [('2024-03-29', 'UNEXPLAINED'), ('2025-04-18', 'UNEXPLAINED'), ('2026-04-03', 'UNEXPLAINED')] |
+| jumps (>$15.0) total | 644 |
+| sustained (news repricing) | {'15-25': 453, '25-40': 93, '40-75': 23, '>75': 1} |
+| spike-reverts (bad-tick signature) | 74 · [('2026-01-28', 29494059, 20.29), ('2026-01-29', 29494081, 26.55), ('2026-01-29', 29494149, 27.77), ('2026-01-29', 29494992, 16.45), ('2026-01-29', 29494997, 29.0)] |
+| holidays identified | 8 · [('2024-01-01', 'New Year'), ('2024-03-29', 'Good Friday'), ('2024-12-25', 'Christmas'), ('2025-01-01', 'New Year'), ('2025-04-18', 'Good Friday'), ('2025-12-25', 'Christmas'), ('2026-01-01', 'New Year'), ('2026-04-03', 'Good Friday')] |
+| unexplained no-data days | 0 · [] |
 | thin days (<800 min) | 0 · [] |
 
 ## Worst jumps
@@ -46,7 +48,7 @@ Validated 2027-01-02T08:19:18.997999+00:00 · source: Dukascopy bid+ask ticks (T
 
 ## Acceptance
 
-**REJECTED** — 644 abnormal jumps — investigate
+**REJECTED** — 74 spike-revert minutes (bad-tick signature)
 
 ### Known limitations (documented, not hidden)
 
