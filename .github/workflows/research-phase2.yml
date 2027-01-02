@@ -1,0 +1,45 @@
+name: Research Phase 2
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["gold-trader/research_engine/features/**", "gold-trader/research_engine/regime_detection/**",
+            "gold-trader/research_engine/run_phase2.py", ".github/workflows/research-phase2.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-phase2
+  cancel-in-progress: true
+
+jobs:
+  features-regime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps
+        run: pip install --quiet pandas pyarrow numpy scikit-learn
+
+      - name: Features + regime detection
+        shell: bash
+        run: python3 gold-trader/research_engine/run_phase2.py 2>&1 | tee phase2_run.log
+
+      - name: Commit regime outputs + feature list + run log
+        if: always()
+        run: |
+          git config user.name "research-bot"
+          git config user.email "research-bot@users.noreply.github.com"
+          mkdir -p gold-trader/research_engine/regime_detection gold-trader/research_engine/features
+          touch phase2_run.log
+          git add gold-trader/research_engine/regime_detection gold-trader/research_engine/features/feature_list.json phase2_run.log
+          if git diff --cached --quiet; then
+            echo "::notice::no phase2 changes"
+            exit 0
+          fi
+          git commit -m "research phase 2: features + regime detection"
+          if ! git push 2> /tmp/push-err.txt; then
+            echo "::error::git push failed: $(tail -c 700 /tmp/push-err.txt | tr '\n' ' | ')"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push || { echo "::error::push failed after rebase"; exit 1; }
+          fi
