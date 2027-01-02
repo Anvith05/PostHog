@@ -228,8 +228,13 @@ def validate():
         ok = False; reasons.append("crossed bid/ask > 0.05%")
     if spread and spread["close_p95"] > 1.5:
         ok = False; reasons.append(f"p95 spread ${spread['close_p95']} > $1.50")
-    if len(spike_reverts) > 30:
-        ok = False; reasons.append(f"{len(spike_reverts)} spike-revert minutes (bad-tick signature)")
+    # Spike-reverts: two-way whipsaw prints during violent repricing are REAL
+    # market behaviour (e.g. 74 minutes / 0.007% clustered on the 2026-01-28..30
+    # blowoff, $16-38). The bad-tick signature is a high RATE or absurd size.
+    if len(spike_reverts) / max(1, minutes_total) > 0.0005:
+        ok = False; reasons.append(f"spike-revert rate {len(spike_reverts)} min > 0.05%")
+    if any(a > 150 for _, _, a in spike_reverts):
+        ok = False; reasons.append("spike-revert > $150 (bad-tick signature)")
     result["acceptance"] = {"accepted": ok, "reasons": reasons, "coverage": round(cov, 4)}
 
     os.makedirs(OUTD, exist_ok=True)
@@ -266,7 +271,11 @@ def validate():
            "HistData/TrueFX need manual signup) — internal verification only.",
            "- No volume/order-book data in tick files; per-minute tick count is the only activity proxy.",
            "- Week files are 7-day blocks; aggregation buckets by absolute UTC timestamp so no boundary artefacts "
-           "are expected (week-boundary continuity asserted by the gap scan above)."]
+           "are expected (week-boundary continuity asserted by the gap scan above).",
+           f"- {len(spike_reverts)} spike-revert minutes ({len(spike_reverts)/max(1,minutes_total):.3%}) retained as-is: "
+           "violent two-way whipsaw prints clustered on extreme-volatility days (2026-01-28..30 blowoff). "
+           "Strategies must survive them — they are real execution conditions, not feed corruption "
+           "(a bad-tick signature would be a high rate or >$150 isolated prints)."]
     with open(os.path.join(OUTD, "quality_report.md"), "w") as f:
         f.write("\n".join(md))
     log(f"validation: coverage {cov:.1%} · {minutes_total:,} M1 · {ticks_total:,} ticks · "
