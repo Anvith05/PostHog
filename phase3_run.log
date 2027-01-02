@@ -1,15 +1,43 @@
 ::notice::dataset: 0/159 weeks already processed · 159 to fetch
-::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 6s
-::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 15s
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 7s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 16s
 ::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 23s
-::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 30s
-::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 39s
-::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 52s
-::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 60s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 31s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 41s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 55s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 66s
 ::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
 ::notice::loading M1
-::notice::M1 rows 1,059,246 (71s)
+::notice::M1 rows 1,059,246 (75s)
 ::notice::BT2 VERIFY: n=134 (exp 132) wr=37.31 (exp 40.9) pf_r=1.421 pf_usd=1.386 (exp 1.5) sum_r=40.88 (exp 56.1)
 ::error::BT2VERIFY n=134 wr=37.31 pf_r=1.421 pf_usd=1.386 sum_r=40.88
 ::notice::BT2 verification MISMATCH — investigate before trusting search
+::error::BT2DIFF ONLY_ORIG ('2025-02-03', 'BUY', 2783.1) reason=target pnl=96.39
+::error::BT2DIFF ONLY_ORIG ('2025-02-11', 'BUY', 2931.6) reason=target pnl=135.92
+::error::BT2DIFF ONLY_ORIG ('2025-04-10', 'BUY', 3125.3) reason=stop pnl=-61.5
+::error::BT2DIFF ONLY_ORIG ('2025-04-22', 'BUY', 3494.1) reason=stop pnl=-51.17
+::error::BT2DIFF ONLY_ORIG ('2025-05-08', 'BUY', 3384.7) reason=target pnl=134.64
+::error::BT2DIFF ONLY_ORIG ('2025-06-05', 'BUY', 3367.9) reason=stop pnl=-54.27
+::error::BT2DIFF ONLY_ORIG ('2025-08-06', 'BUY', 3376.9) reason=stop pnl=-44.31
+::error::BT2DIFF ONLY_ORIG ('2025-09-10', 'BUY', 3631.4) reason=target pnl=99.18
+::error::BT2DIFF ONLY_ORIG ('2025-09-10', 'BUY', 3633.1) reason=target pnl=106.8
+::error::BT2DIFF ONLY_ORIG ('2025-10-09', 'BUY', 4020.7) reason=target pnl=142.02
+::error::BT2DIFF ONLY_ORIG ('2025-10-24', 'SELL', 4106.6) reason=stop pnl=-58.33
+::error::BT2DIFF ONLY_ORIG ('2025-10-29', 'SELL', 3968.3) reason=target pnl=83.79
+::error::BT2DIFF ONLY_NEW ('2025-02-11', 'BUY', 2931.5) reason=stop pnl=-58.62
+::error::BT2DIFF ONLY_NEW ('2025-04-17', 'BUY', 3340.2) reason=stop pnl=-63.65
+::error::BT2DIFF ONLY_NEW ('2025-05-06', 'BUY', 3359.0) reason=stop pnl=-56.71
+::error::BT2DIFF ONLY_NEW ('2025-05-19', 'BUY', 3215.8) reason=target pnl=144.45
+::error::BT2DIFF ONLY_NEW ('2025-05-30', 'SELL', 3294.1) reason=stop pnl=-63.78
+::error::BT2DIFF ONLY_NEW ('2025-06-18', 'SELL', 3383.0) reason=stop pnl=-63.39
+::error::BT2DIFF ONLY_NEW ('2025-06-20', 'SELL', 3354.7) reason=stop pnl=-66.23
+::error::BT2DIFF ONLY_NEW ('2025-07-10', 'BUY', 3322.4) reason=stop pnl=-65.76
+::error::BT2DIFF ONLY_NEW ('2025-07-24', 'SELL', 3384.2) reason=target pnl=137.17
+::error::BT2DIFF ONLY_NEW ('2025-10-10', 'SELL', 3984.5) reason=target pnl=142.58
+::error::BT2DIFF ONLY_NEW ('2025-10-10', 'SELL', 3962.6) reason=stop pnl=-65.6
+::error::BT2DIFF ONLY_NEW ('2025-11-03', 'BUY', 4008.4) reason=stop pnl=-59.83
+::error::BT2DIFF FLIP ('2025-12-22', 'BUY', 4400.9) orig=target/131.22 new=stop/-63.0
+::error::BT2DIFF FLIP ('2026-01-05', 'BUY', 4408.4) orig=target/76.52 new=stop/-69.03
+::error::BT2DIFF FLIP ('2026-02-17', 'SELL', 4900.3) orig=target/168.48 new=stop/-77.32
+::error::BT2DIFF summary only_orig=29 only_new=31 flips=3
 ::error::BT2 verification failed on real data — engine/signal mismatch
