@@ -66,8 +66,10 @@ class _HTF:
         return 0
 
 
-def generate_bt2_signals(m1df):
-    """m1df: processed M1 frame (timestamp epoch MINUTES). Returns engine signals."""
+def generate_bt2_signals(m1df, window=None):
+    """m1df: processed M1 frame (timestamp epoch MINUTES). Returns engine signals.
+    window=(start_epoch_s, end_epoch_s) restricts to signal days inside it
+    (used to reproduce the original 2025-01-01..2026-05-31 study exactly)."""
     df = m1df.copy()
     df["ts"] = df["timestamp"] * 60
     htf = _HTF(df["ts"].to_numpy(), df["bc"].to_numpy(float))
@@ -75,6 +77,8 @@ def generate_bt2_signals(m1df):
     df["mod"] = (df["ts"] % 86400) // 60
     signals = []
     for day, rows in df.groupby("day"):
+        if window is not None and not (window[0] <= int(day) * 86400 < window[1]):
+            continue
         if len(rows) < 300:
             continue
         day_start = int(day) * 86400

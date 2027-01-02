@@ -37,11 +37,13 @@ jobs:
           git config user.email "research-bot@users.noreply.github.com"
           mkdir -p gold-trader/research_engine/strategy_discovery
           touch phase3_run.log
-          git add gold-trader/research_engine/strategy_discovery/optimization_results.csv \
-                  gold-trader/research_engine/strategy_discovery/candidates.json \
-                  gold-trader/research_engine/strategy_discovery/discovery_report.md \
-                  gold-trader/research_engine/strategy_discovery/bt2_verification_trades.csv.gz \
-                  phase3_run.log
+          for f in gold-trader/research_engine/strategy_discovery/optimization_results.csv \
+                   gold-trader/research_engine/strategy_discovery/candidates.json \
+                   gold-trader/research_engine/strategy_discovery/discovery_report.md \
+                   gold-trader/research_engine/strategy_discovery/bt2_verification_trades.csv.gz \
+                   phase3_run.log; do
+            [ -f "$f" ] && git add "$f" || true
+          done
           if git diff --cached --quiet; then
             echo "::notice::no phase3 changes"
             exit 0
