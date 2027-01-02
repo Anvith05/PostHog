@@ -1,19 +1,19 @@
 ::notice::dataset: 0/159 weeks already processed · 159 to fetch
-::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 7s
-::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 16s
-::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 26s
-::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 35s
-::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 46s
-::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 60s
-::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 73s
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 5s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 13s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 18s
+::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 24s
+::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 33s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 41s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 48s
 ::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
 ::notice::loading M1
-::notice::M1 rows 1,059,246 (84s)
+::notice::M1 rows 1,059,246 (58s)
 ::notice::BT2 VERIFY: n=131 (exp 132) wr=41.98 (exp 40.9) pf_r=1.738 pf_usd=1.7 (exp 1.5) sum_r=64.37 (exp 56.1)
 ::error::BT2VERIFY n=131 wr=41.98 pf_r=1.738 pf_usd=1.7 sum_r=64.37
 ::notice::BT2 verification PASS
 ::error::BT2DIFF summary only_orig=8 only_new=6 flips=1
-::notice::15m bars 70,637 (87s)
+::notice::15m bars 70,637 (60s)
 ::notice::regime probs ready (train bars 35151)
 ::notice::search TREND (150 trials)
 ::notice::::notice::TREND trial 25/150 · best fitness so far 0.56
@@ -47,4 +47,4 @@
 ::notice::::notice::LOW_VOL trial 125/150 · best fitness so far 2.10
 ::notice::::notice::LOW_VOL trial 150/150 · best fitness so far 2.17
 ::notice::LOW_VOL best(train-fit 2.17): train n=85 pf=1.886 wr=58.82 | valid pf=1.093 wr=45.0 n=20 | test pf=0.514 wr=40.0 n=35
-::notice::phase3 done in 107s · rows=600 candidates=20
+::notice::phase3 done in 74s · rows=600 candidates=20
