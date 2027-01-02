@@ -1,15 +1,15 @@
 ::notice::dataset: 0/159 weeks already processed · 159 to fetch
-::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 6s
-::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 16s
-::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 22s
+::notice::processed 20/159 · ok=20 missing=0 · 15,828,353 ticks · 7s
+::notice::processed 40/159 · ok=40 missing=0 · 40,510,799 ticks · 15s
+::notice::processed 60/159 · ok=60 missing=0 · 65,611,026 ticks · 24s
 ::notice::processed 80/159 · ok=80 missing=0 · 90,462,470 ticks · 30s
 ::notice::processed 100/159 · ok=100 missing=0 · 118,967,884 ticks · 40s
-::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 54s
-::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 62s
+::notice::processed 120/159 · ok=120 missing=0 · 155,804,237 ticks · 52s
+::notice::processed 140/159 · ok=140 missing=0 · 189,494,055 ticks · 61s
 ::notice::acquisition done: 158 weeks · 224,636,592 ticks · 0 dups removed · missing 1: ['2026-w53']
 ::notice::loading M1 + features
 ::notice::regime probs ready (train bars 35151)
-::notice::ready: M1 1,059,246 rows · 15m bars 70,637 (81s)
+::notice::ready: M1 1,059,246 rows · 15m bars 70,637 (80s)
 ::notice::walk-forward: 8 steps x 60 trials x 4 families
 ::notice::WF TREND 2025Q1: train PF 1.454 (n=81) -> OOS PF 1.241 WR 58.82% (n=17)
 ::notice::WF TREND 2025Q2: train PF 1.913 (n=186) -> OOS PF 1.007 WR 40.74% (n=27)
@@ -56,4 +56,4 @@
 ::notice::monthly/session/weekday/hourly analysis (WF OOS)
 ::notice::regime-gate variants (WF-chosen params; gate selected on train)
 ::notice::TREND pre-registered variants
-::notice::phase4 done in 117s
+::notice::phase4 done in 113s
