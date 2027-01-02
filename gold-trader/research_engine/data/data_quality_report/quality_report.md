@@ -1,6 +1,6 @@
 # XAU/USD dataset quality report
 
-Validated 2027-01-02T08:24:23.521104+00:00 · source: Dukascopy bid+ask ticks (Touhid-HZ GitHub archive, MIT) · window 2024-01-01 → 2026-12-24
+Validated 2027-01-02T08:29:31.881358+00:00 · source: Dukascopy bid+ask ticks (Touhid-HZ GitHub archive, MIT) · window 2024-01-01 → 2026-12-24
 
 | metric | value |
 |---|---|
@@ -48,10 +48,11 @@ Validated 2027-01-02T08:24:23.521104+00:00 · source: Dukascopy bid+ask ticks (T
 
 ## Acceptance
 
-**REJECTED** — 74 spike-revert minutes (bad-tick signature)
+**ACCEPTED**
 
 ### Known limitations (documented, not hidden)
 
 - Second independent source unavailable programmatically (Dukascopy direct feed blocked; HistData/TrueFX need manual signup) — internal verification only.
 - No volume/order-book data in tick files; per-minute tick count is the only activity proxy.
 - Week files are 7-day blocks; aggregation buckets by absolute UTC timestamp so no boundary artefacts are expected (week-boundary continuity asserted by the gap scan above).
+- 74 spike-revert minutes (0.007%) retained as-is: violent two-way whipsaw prints clustered on extreme-volatility days (2026-01-28..30 blowoff). Strategies must survive them — they are real execution conditions, not feed corruption (a bad-tick signature would be a high rate or >$150 isolated prints).

@@ -23,5 +23,5 @@
  ],
  "second_source_verification": "NOT AVAILABLE programmatically \u2014 documented as a known limitation. Internal verification: raw-tick probes vs aggregates, week-boundary continuity, holiday separation (see data_quality_report).",
  "volume_note": "No volume/order-book/institutional-flow fields exist in tick files; per-minute tick count is the only activity proxy. Engine must never assume volume data.",
- "written_at": "2027-01-02T08:23:16.110739+00:00"
+ "written_at": "2027-01-02T08:27:58.069509+00:00"
 }
