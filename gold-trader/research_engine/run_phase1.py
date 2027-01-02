@@ -14,6 +14,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = HERE
+# CI runs this from the repo root; data_acquisition/ must be importable.
+sys.path.insert(0, os.path.join(HERE, "data_acquisition"))
 
 
 def sh(cmd):

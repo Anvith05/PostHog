@@ -28,6 +28,8 @@ jobs:
         run: |
           git config user.name "research-bot"
           git config user.email "research-bot@users.noreply.github.com"
+          mkdir -p gold-trader/research_engine/data/metadata gold-trader/research_engine/data/data_quality_report
+          touch phase1_run.log
           git add gold-trader/research_engine/data/metadata gold-trader/research_engine/data/data_quality_report phase1_run.log
           if git diff --cached --quiet; then
             echo "::notice::no phase1 changes"
