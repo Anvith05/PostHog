@@ -1,0 +1,10 @@
+{
+ "generated": "2027-01-02T08:19:15.832645+00:00",
+ "weeks_ok": 158,
+ "weeks_missing": [
+  "2026-w53"
+ ],
+ "total_ticks": 224636592,
+ "duplicates_removed": 0,
+ "elapsed_s": 66.3
+}

@@ -1,0 +1,11 @@
+{
+ "week": "2026-w02",
+ "url": "https://raw.githubusercontent.com/Touhid-HZ/xauusd-tick-data-2026/main/data/tick/XAUUSD_2026_w02.csv.gz",
+ "status": "ok",
+ "source": "Touhid-HZ/xauusd-tick-data (Dukascopy XAU/USD bid+ask ticks, MIT licence)",
+ "bytes": 14297565,
+ "ticks": 1916537,
+ "duplicates_removed": 0,
+ "minutes": 6900,
+ "fetched_at": "2027-01-02T08:18:50.439965+00:00"
+}

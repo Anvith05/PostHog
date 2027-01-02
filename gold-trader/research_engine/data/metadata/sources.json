@@ -1,0 +1,27 @@
+{
+ "primary": {
+  "name": "Touhid-HZ/xauusd-tick-data-2024 + -2025 + -2026 (GitHub)",
+  "origin": "Dukascopy Bank SA spot XAU/USD tick quotes (bid & ask)",
+  "licence": "MIT",
+  "timestamps": "UTC, millisecond precision",
+  "access": "raw.githubusercontent.com (public, no auth)",
+  "verified": "2027-01-01 raw-tick forensic cross-check (research pipeline == raw CSV to the cent)"
+ },
+ "rejected": [
+  {
+   "name": "Dukascopy datafeed (datafeed.dukascopy.com)",
+   "reason": "Cloudflare-blocked from CI runners"
+  },
+  {
+   "name": "HistData.com",
+   "reason": "manual signup; no stable programmatic access \u2014 documented, not bypassed"
+  },
+  {
+   "name": "TrueFX",
+   "reason": "monthly zip availability inconsistent for XAU/USD; signup required"
+  }
+ ],
+ "second_source_verification": "NOT AVAILABLE programmatically \u2014 documented as a known limitation. Internal verification: raw-tick probes vs aggregates, week-boundary continuity, holiday separation (see data_quality_report).",
+ "volume_note": "No volume/order-book/institutional-flow fields exist in tick files; per-minute tick count is the only activity proxy. Engine must never assume volume data.",
+ "written_at": "2027-01-02T08:18:09.575161+00:00"
+}
