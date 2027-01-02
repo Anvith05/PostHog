@@ -1,0 +1,55 @@
+name: Research Phase 3
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths: ["gold-trader/research_engine/backtesting/**", "gold-trader/research_engine/strategy_discovery/**",
+            "gold-trader/research_engine/run_phase3.py", ".github/workflows/research-phase3.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: research-phase3
+  cancel-in-progress: true
+
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      PHASE3_VERIFY_STRICT: "1"
+      PHASE3_TRIALS: "150"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install deps
+        run: pip install --quiet pandas pyarrow numpy scikit-learn optuna
+
+      - name: Verify engine (BT2 anchor) + strategy discovery search
+        shell: bash
+        run: python3 gold-trader/research_engine/run_phase3.py 2>&1 | tee phase3_run.log
+
+      - name: Commit discovery outputs + run log
+        if: always()
+        run: |
+          git config user.name "research-bot"
+          git config user.email "research-bot@users.noreply.github.com"
+          mkdir -p gold-trader/research_engine/strategy_discovery
+          touch phase3_run.log
+          git add gold-trader/research_engine/strategy_discovery/optimization_results.csv \
+                  gold-trader/research_engine/strategy_discovery/candidates.json \
+                  gold-trader/research_engine/strategy_discovery/discovery_report.md \
+                  gold-trader/research_engine/strategy_discovery/bt2_verification_trades.csv.gz \
+                  phase3_run.log
+          if git diff --cached --quiet; then
+            echo "::notice::no phase3 changes"
+            exit 0
+          fi
+          git commit -m "research phase 3: discovery outputs"
+          pushed=""; for i in 1 2 3 4; do
+            if git push 2> /tmp/push-err.txt; then pushed=1; break; fi
+            echo "::warning::push attempt $i rejected (bot race?), rebasing: $(tail -c 300 /tmp/push-err.txt | tr '\n' ' ')"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || { echo "::error::rebase failed"; exit 1; }
+          done
+          if [ -z "$pushed" ]; then git push || { echo "::error::push failed after retries"; exit 1; }; fi

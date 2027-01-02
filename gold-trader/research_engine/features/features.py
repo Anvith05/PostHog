@@ -166,7 +166,8 @@ def build_features(m1):
     c15 = htf_context(c15, m1, 240, "h4")
     c15 = session_flags(c15)
     cols = ["open_ts", "close_ts", "open", "high", "low", "close", "ask_close",
-            "ticks", "bars", "spread_mean"] + [c for c in FEATURE_COLS if c not in ("spread_mean",)]
+            "ticks", "bars", "spread_mean", "atr", "ema20", "ema50"] \
+        + [c for c in FEATURE_COLS if c not in ("spread_mean",)]
     out = c15[cols].copy()
     out["dt"] = pd.to_datetime(out["open_ts"], unit="s", utc=True)
     return out.sort_values("open_ts").reset_index(drop=True)
