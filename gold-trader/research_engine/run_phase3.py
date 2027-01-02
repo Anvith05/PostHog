@@ -109,12 +109,37 @@ def main():
     ok = abs(mv["n"] - exp["n"]) <= 3 and abs(mv["wr"] - exp["wr"]) <= 2.5 \
         and abs(mv["pf_usd"] - exp["pf_r"]) <= 0.12 and abs(mv["sum_r"] - exp["sum_r"]) <= 6.0
     log(f"BT2 verification {'PASS' if ok else 'MISMATCH — investigate before trusting search'}")
-    if strict and not ok:
-        print("::error::BT2 verification failed on real data — engine/signal mismatch", flush=True)
-        return 1
     trades_out = os.path.join(OUT, "bt2_verification_trades.csv.gz")
     import pandas as pd
     pd.DataFrame(trades).to_csv(trades_out, index=False, compression="gzip")
+    # trade-by-trade diff vs the original study record (diagnostic channel)
+    orig_path = os.path.join(HERE, "..", "research", "out", "asian", "ob_trades.json")
+    if os.path.exists(orig_path):
+        from datetime import datetime, timezone
+        orig = json.load(open(orig_path))
+        def ko(t):
+            return (t["day"], t["side"], round(float(t["entry"]), 1))
+        def kn(t):
+            d = datetime.fromtimestamp(int(t["entry_ts"]), timezone.utc).date().isoformat()
+            return (d, t["side"], round(float(t["entry"]), 1))
+        O = {ko(t): t for t in orig}
+        N = {kn(t): t for t in trades}
+        for label, keys, srcd in (("ONLY_ORIG", [k for k in O if k not in N], O),
+                                  ("ONLY_NEW", [k for k in N if k not in O], N)):
+            for k in keys[:12]:
+                t = srcd[k]
+                print(f"::error::BT2DIFF {label} {k} reason={t['reason']} pnl={t.get('pnl_usd')}", flush=True)
+        flips = 0
+        for k in O:
+            if k in N and (O[k]["pnl_usd"] > 0) != (N[k]["pnl_usd"] > 0):
+                flips += 1
+                if flips <= 12:
+                    print(f"::error::BT2DIFF FLIP {k} orig={O[k]['reason']}/{O[k]['pnl_usd']} new={N[k]['reason']}/{N[k]['pnl_usd']}", flush=True)
+        print(f"::error::BT2DIFF summary only_orig={len([k for k in O if k not in N])} "
+              f"only_new={len([k for k in N if k not in O])} flips={flips}", flush=True)
+    if strict and not ok:
+        print("::error::BT2 verification failed on real data — engine/signal mismatch", flush=True)
+        return 1
 
     # ---- 2) features + regime probs ----
     feats = F.build_features(m1df)
